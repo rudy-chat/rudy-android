@@ -4296,18 +4296,23 @@ public class Theme {
                 oldEditorNew.commit();
             }
 
-            // Rudy: the theme the user picks is the theme they get. Following the system dark mode
-            // swapped day/night themes behind their back (picked theme "reverting" after restart,
-            // half-applied themes while a screen transition was running), and opened a dark app
-            // on first launch. Auto-night stays available in settings, but is off by default and
-            // switched off once for installs that inherited the old default.
-            if (!preferences.getBoolean("rudy_autonight_off_v1", false)) {
-                preferences.edit()
-                        .putInt("selectedAutoNightType", AUTO_NIGHT_TYPE_NONE)
-                        .putBoolean("rudy_autonight_off_v1", true)
-                        .commit();
+            // Rudy: light or dark follows the system until the user picks one (the theme cards, the day/night
+            // toggles or a theme preview), which turns auto-night off for good: the picked theme is then used
+            // everywhere, whatever the system does. Settings > Chat Settings > Auto-Night Mode > System
+            // default goes back to following the system.
+            final int defaultAutoNightType = Build.VERSION.SDK_INT >= 29 ? AUTO_NIGHT_TYPE_SYSTEM : AUTO_NIGHT_TYPE_NONE;
+            if (!preferences.getBoolean("rudy_autonight_system_v2", false)) {
+                // Earlier builds switched auto-night off for everyone (rudy_autonight_off_v1). Installs that kept
+                // a light theme go back to following the system; a dark theme that was saved was picked by hand.
+                final SharedPreferences.Editor migration = preferences.edit().putBoolean("rudy_autonight_system_v2", true);
+                if (preferences.getBoolean("rudy_autonight_off_v1", false)
+                        && preferences.getInt("selectedAutoNightType", AUTO_NIGHT_TYPE_NONE) == AUTO_NIGHT_TYPE_NONE
+                        && (applyingTheme == null || !applyingTheme.isDark())) {
+                    migration.putInt("selectedAutoNightType", defaultAutoNightType);
+                }
+                migration.commit();
             }
-            selectedAutoNightType = preferences.getInt("selectedAutoNightType", AUTO_NIGHT_TYPE_NONE);
+            selectedAutoNightType = preferences.getInt("selectedAutoNightType", defaultAutoNightType);
             autoNightScheduleByLocation = preferences.getBoolean("autoNightScheduleByLocation", false);
             autoNightBrighnessThreshold = preferences.getFloat("autoNightBrighnessThreshold", 0.25f);
             autoNightDayStartTime = preferences.getInt("autoNightDayStartTime", 22 * 60);
@@ -4371,6 +4376,10 @@ public class Theme {
         int switchToTheme = needSwitchToTheme();
         if (switchToTheme == 2) {
             applyingTheme = currentNightTheme;
+        } else if (switchToTheme == 1 && selectedAutoNightType != AUTO_NIGHT_TYPE_NONE && applyingTheme != null && applyingTheme.isDark() && defaultTheme != null) {
+            // Rudy: following the system in light mode starts in the light theme right away (the same choice
+            // applyDayNightThemeMaybe makes), instead of starting dark and switching a moment later
+            applyingTheme = defaultTheme;
         }
         applyTheme(applyingTheme, false, false, switchToTheme == 2);
         AndroidUtilities.runOnUIThread(Theme::checkAutoNightThemeConditions);

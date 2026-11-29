@@ -7736,7 +7736,27 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             if (actionBarLayout == null) {
                 return;
             }
-            actionBarLayout.animateThemedValues(theme, accentId, nightTheme, instant, calcInBackgroundEnd);
+            // Rudy: screens opened as sheets have their own navigation layout and kept the old theme. They are
+            // recolored once the main layout has applied the theme (which can happen in the background).
+            final Runnable recolorSheets = () -> {
+                for (int i = 0; i < sheetFragmentsStack.size(); i++) {
+                    final INavigationLayout sheetLayout = sheetFragmentsStack.get(i);
+                    if (sheetLayout != null && sheetLayout != actionBarLayout) {
+                        final INavigationLayout.ThemeAnimationSettings sheetSettings = new INavigationLayout.ThemeAnimationSettings(theme, accentId, nightTheme, true);
+                        sheetSettings.applyTheme = sheetSettings.applyTrulyTheme = false;
+                        sheetLayout.animateThemedValues(sheetSettings, null);
+                    }
+                }
+            };
+            if (calcInBackgroundEnd == null) {
+                actionBarLayout.animateThemedValues(theme, accentId, nightTheme, instant, null);
+                recolorSheets.run();
+            } else {
+                actionBarLayout.animateThemedValues(theme, accentId, nightTheme, instant, () -> {
+                    calcInBackgroundEnd.run();
+                    recolorSheets.run();
+                });
+            }
             if (AndroidUtilities.isTablet()) {
                 if (layersActionBarLayout != null) {
                     layersActionBarLayout.animateThemedValues(theme, accentId, nightTheme, instant);

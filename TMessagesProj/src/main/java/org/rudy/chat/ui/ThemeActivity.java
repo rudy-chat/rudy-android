@@ -1551,8 +1551,10 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                     return;
                 }
                 Theme.selectedAutoNightType = Theme.AUTO_NIGHT_TYPE_SYSTEM;
+                // Rudy: going back to the system's light/dark takes effect now and survives a restart
+                Theme.saveAutoNightThemeConfig();
                 updateRows(true);
-                Theme.checkAutoNightThemeConditions();
+                Theme.checkAutoNightThemeConditions(true);
             } else if (position == scheduleLocationRow) {
                 Theme.autoNightScheduleByLocation = !Theme.autoNightScheduleByLocation;
                 TextCheckCell checkCell = (TextCheckCell) view;

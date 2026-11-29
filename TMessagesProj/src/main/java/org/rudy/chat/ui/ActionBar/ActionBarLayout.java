@@ -3164,6 +3164,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     if (settings.afterAnimationRunnable != null) {
                         settings.afterAnimationRunnable.run();
                     }
+                    if (rebuildsWholeScreen(settings)) {
+                        // Rudy: recoloring through theme descriptions only reaches the views a screen lists there.
+                        // Everything else (the bottom tabs, tabs that are not shown, avatars, cells and icons that
+                        // read their colors once) kept the old theme, so a switch left parts of the screen dark and
+                        // parts light. A global light/dark switch recreates the top screen too, on the new colors;
+                        // the screens below were cleared above and are recreated when shown.
+                        rebuildAllFragmentViews(true, true);
+                    }
                     if (onDone != null) {
                         onDone.run();
                     }
@@ -3253,6 +3261,18 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         }
     }
 
+    /** Rudy: a global theme switch (not a chat theme or a preview) that can recreate the top screen without losing an open sheet. */
+    private boolean rebuildsWholeScreen(ThemeAnimationSettings settings) {
+        if (!settings.applyTheme || !settings.applyTrulyTheme || settings.onlyTopFragment || settings.resourcesProvider != null) {
+            return false;
+        }
+        if (inPreviewMode || transitionAnimationPreviewMode || transitionAnimationInProgress || startedTracking) {
+            return false;
+        }
+        final BaseFragment last = getLastFragment();
+        return last != null && last.fragmentView != null && last.visibleDialog == null;
+    }
+
     @Override
     public void rebuildLogout() {
         containerView.removeAllViews();
@@ -3337,17 +3357,21 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     }
 
     private void checkNeedRebuild() {
-        if (rebuildAfterAnimation) {
-            rebuildAllFragmentViews(rebuildLastAfterAnimation, showLastAfterAnimation);
-            rebuildAfterAnimation = false;
-        } else if (animateThemeAfterAnimation) {
+        // Rudy: a theme switch and a rebuild can both wait for the same transition. The theme switch used to be
+        // dropped when a rebuild was pending too, so the screens were rebuilt on the old colors while the switch
+        // that was asked for never happened. Apply the theme first, then rebuild on the new colors.
+        if (animateThemeAfterAnimation) {
             ThemeAnimationSettings settings = new ThemeAnimationSettings(animateSetThemeAfterAnimation, animateSetThemeAccentIdAfterAnimation, animateSetThemeNightAfterAnimation, true);
             if (!animateSetThemeAfterAnimationApply) {
                 settings.applyTheme = settings.applyTrulyTheme = animateSetThemeAfterAnimationApply;
             }
-            animateThemedValues(settings, null);
             animateSetThemeAfterAnimation = null;
             animateThemeAfterAnimation = false;
+            animateThemedValues(settings, null);
+        }
+        if (rebuildAfterAnimation) {
+            rebuildAfterAnimation = false;
+            rebuildAllFragmentViews(rebuildLastAfterAnimation, showLastAfterAnimation);
         }
     }
 
