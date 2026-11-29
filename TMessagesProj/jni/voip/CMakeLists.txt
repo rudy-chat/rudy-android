@@ -1582,7 +1582,7 @@ endif()
 # Rudy: the tgcalls submodule hardcodes the upstream Java package in its JNI symbols and
 # FindClass() lookups. Generate copies with the package rewritten instead of forking it.
 set(RUDY_TGCALLS_ANDROID_DIR ${CMAKE_CURRENT_BINARY_DIR}/rudy_tgcalls_android)
-foreach(RUDY_SRC VideoCameraCapturer.cpp AndroidContext.cpp)
+foreach(RUDY_SRC VideoCameraCapturer.cpp AndroidContext.cpp AndroidInterface.cpp)
     set(RUDY_IN ${CMAKE_CURRENT_SOURCE_DIR}/tgcalls/tgcalls/platform/android/${RUDY_SRC})
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${RUDY_IN})
     file(READ ${RUDY_IN} RUDY_CONTENT)
@@ -1592,7 +1592,7 @@ foreach(RUDY_SRC VideoCameraCapturer.cpp AndroidContext.cpp)
 endforeach()
 
 add_library(voipandroid STATIC
-        tgcalls/tgcalls/platform/android/AndroidInterface.cpp
+        ${RUDY_TGCALLS_ANDROID_DIR}/AndroidInterface.cpp
         ${RUDY_TGCALLS_ANDROID_DIR}/VideoCameraCapturer.cpp
         ${RUDY_TGCALLS_ANDROID_DIR}/AndroidContext.cpp
         tgcalls/tgcalls/platform/android/VideoCapturerInterfaceImpl.cpp
