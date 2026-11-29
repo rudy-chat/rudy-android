@@ -43297,7 +43297,12 @@ public class ChatActivity extends BaseFragment implements
         return openLinkInternally(urlFinal, cell, span, fromMessageId, PROGRESS_LINK);
     }
 
-    private boolean openLinkInternally(String urlFinal, ChatMessageCell cell, CharacterStyle span, int fromMessageId, int fromMessageProgressType) {
+    private boolean openLinkInternally(String url, ChatMessageCell cell, CharacterStyle span, int fromMessageId, int fromMessageProgressType) {
+        // Rudy: rudy:// links are tg:// links
+        return openLinkInternallyImpl(Browser.rudyToTg(url), cell, span, fromMessageId, fromMessageProgressType);
+    }
+
+    private boolean openLinkInternallyImpl(String urlFinal, ChatMessageCell cell, CharacterStyle span, int fromMessageId, int fromMessageProgressType) {
         if (currentChat == null || urlFinal == null || chatMode != 0) {
             return false;
         }
@@ -45335,7 +45340,7 @@ public class ChatActivity extends BaseFragment implements
             }
         });
 
-        if (inAppBrowser && !isHashtag && !isMail && !str.startsWith("tg:")) {
+        if (inAppBrowser && !isHashtag && !isMail && !str.startsWith("tg:") && !Browser.isRudyScheme(Uri.parse(str).getScheme())) {
             options.add(R.drawable.outline_saved_24, getString(R.string.WebBookmarkAdd), () -> {
                 ArticleViewer.addBookmark(str, currentAccount, contentView, null, themeDelegate);
             });

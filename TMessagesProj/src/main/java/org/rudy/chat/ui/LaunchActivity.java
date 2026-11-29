@@ -1551,6 +1551,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @SuppressLint("Range")
     private boolean handleIntent(Intent intent, boolean isNew, boolean restore, boolean fromPassword, Browser.Progress progress, boolean rebuildFragments, boolean openedTelegram) {
+        if (intent != null && intent.getData() != null && Browser.isRudyScheme(intent.getData().getScheme())) {
+            // Rudy: rudy:// links are handled as tg:// links
+            intent.setData(Browser.rudyToTg(intent.getData()));
+        }
         if (GiftInfoBottomSheet.handleIntent(intent, progress)) {
             return true;
         }

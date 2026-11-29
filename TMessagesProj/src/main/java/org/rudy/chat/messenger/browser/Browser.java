@@ -362,10 +362,33 @@ public class Browser {
         openUrl(context, uri, _allowCustom, tryTelegraph, forceNotInternalForApps, inCaseLoading, browser, allowIntent, allowInAppBrowser, forceRequest, false);
     }
 
+    /**
+     * Rudy: rudy:// is the app's own URL scheme. It is an alias of tg://, so every rudy: link is turned into the
+     * matching tg: link and handled by the existing tg:// code (rudy://resolve?domain=x is tg://resolve?domain=x).
+     */
+    public static boolean isRudyScheme(String scheme) {
+        return scheme != null && scheme.equalsIgnoreCase("rudy");
+    }
+
+    public static Uri rudyToTg(Uri uri) {
+        if (uri == null || !isRudyScheme(uri.getScheme())) {
+            return uri;
+        }
+        return Uri.parse(rudyToTg(uri.toString()));
+    }
+
+    public static String rudyToTg(String url) {
+        if (url == null || url.length() < 5 || !url.regionMatches(true, 0, "rudy:", 0, 5)) {
+            return url;
+        }
+        return "tg:" + url.substring(5);
+    }
+
     public static void openUrl(final Context context, Uri uri, boolean _allowCustom, boolean tryTelegraph, boolean forceNotInternalForApps, Progress inCaseLoading, String browser, boolean allowIntent, boolean allowInAppBrowser, boolean forceRequest, boolean keepWebAuthTokens) {
         if (context == null || uri == null) {
             return;
         }
+        uri = rudyToTg(uri);
         if (!keepWebAuthTokens) {
             uri = withoutWebAuthTokens(uri);
         }
@@ -758,6 +781,7 @@ public class Browser {
     }
 
     public static boolean isInternalUri(Uri uri, boolean all, boolean[] forceBrowser) {
+        uri = rudyToTg(uri);
         String host = AndroidUtilities.getHostAuthority(uri);
         host = host != null ? host.toLowerCase() : "";
 

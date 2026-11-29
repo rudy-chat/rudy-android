@@ -195,6 +195,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="tg" />
+                <!-- Rudy: rudy:// links open the app like tg:// (rudy://resolve?domain=..., rudy://join?invite=...) -->
+                <data android:scheme="rudy" />
             </intent-filter>
             <intent-filter android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:priority="1">
                 <action android:name="android.intent.action.VIEW" />
