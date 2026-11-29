@@ -55,7 +55,8 @@ android {
         }
 
         release {
-            storeFile file("../TMessagesProj/config/release.keystore")
+            // RELEASE_STORE_FILE (with the RELEASE_* passwords and alias) points at Rudy's release key; CI sets it
+            storeFile file(project.findProperty("RELEASE_STORE_FILE") ?: "../TMessagesProj/config/release.keystore")
             storePassword RELEASE_STORE_PASSWORD
             keyAlias RELEASE_KEY_ALIAS
             keyPassword RELEASE_KEY_PASSWORD
