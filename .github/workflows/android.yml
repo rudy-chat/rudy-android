@@ -1,0 +1,92 @@
+name: Android APK
+
+# Builds the app as the phones run it: TMessagesProj_App, flavor afat, build type
+# release (package org.rudy.chat), signed with the committed release keystore so it
+# installs over an existing Rudy install. The bundled native libraries are prebuilt
+# and committed (TMessagesProj/jni/prebuild/lib); this job compiles the rest
+# (tgnet, tgcalls/WebRTC, lottie, ...) with the NDK, cached with ccache.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      abis:
+        description: "ABIs to build (comma separated)"
+        default: "arm64-v8a,armeabi-v7a"
+        required: true
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      ABIS: ${{ github.event.inputs.abis || 'arm64-v8a,armeabi-v7a' }}
+      NDK_VERSION: 27.2.12479018
+      CMAKE_VERSION: 3.22.1
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
+      CCACHE_SLOPPINESS: time_macros,include_file_mtime,include_file_ctime
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules /usr/share/swift
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;$NDK_VERSION" "cmake;$CMAKE_VERSION" "build-tools;36.0.0" "platforms;android-36" > /dev/null
+
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ndk-${{ env.NDK_VERSION }}-${{ env.ABIS }}
+          max-size: 4G
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: |
+          ./gradlew --no-daemon --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
+            -PrudyAbis="$ABIS" \
+            :TMessagesProj_App:assembleAfatRelease
+          ccache -s
+
+      - name: Name the APK
+        run: |
+          mkdir -p out
+          cp TMessagesProj_App/build/outputs/apk/afat/release/app.apk "out/rudy-${GITHUB_SHA::9}.apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rudy-${{ github.sha }}
+          path: out/*.apk
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mapping-${{ github.sha }}
+          path: TMessagesProj_App/build/outputs/mapping/afatRelease/mapping.txt
+          retention-days: 30
+          if-no-files-found: ignore
