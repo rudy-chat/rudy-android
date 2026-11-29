@@ -52,6 +52,17 @@
     <string name="DidNotGetTheCode">Didn\'t get the code?</string>
     <string name="DidNotGetTheCodeSms">Send the code as an SMS</string>
     <string name="DidNotGetTheCodeFragment">Get a code via Fragment</string>
+    <!--Rudy Authenticator: login codes through the Telegram bot-->
+    <string name="RudyAuthPhoneHint">Login codes are sent by Rudy\'s official bot in Telegram.</string>
+    <string name="RudyAuthActivateTitle">Turn on code delivery first</string>
+    <string name="RudyAuthActivateText">To get your login code, open Rudy\'s official bot in Telegram and share your number.</string>
+    <string name="RudyAuthActivateButton">Activate in Telegram</string>
+    <string name="RudyAuthActivatedContinue">I\'ve activated it, continue</string>
+    <string name="RudyAuthSentCodeTitle">Check Telegram</string>
+    <string name="RudyAuthSentCode">We\'ve sent the code for **%1$s** to the **Rudy Authenticator** bot in Telegram.</string>
+    <string name="RudyAuthOpenBot">Open the bot in Telegram</string>
+    <string name="RudyAuthNotActivatedYet">Not activated yet. Share your number with the bot in Telegram first.</string>
+    <string name="RudyAuthDidNotGetCode">Send the code via the Rudy Authenticator bot in Telegram</string>
     <string name="CancelAccountReset">Cancel account reset</string>
     <string name="CancelAccountResetInfo2">Somebody with access to **%1$s** has requested to delete your Rudy account and reset your 2-Step Verification password.\n\nIf this wasn\'t you, please enter the code we\'ve just sent you via SMS. You can also cancel this by *changing your phone number*.</string>
     <string name="ResetAccount">Reset account</string>
