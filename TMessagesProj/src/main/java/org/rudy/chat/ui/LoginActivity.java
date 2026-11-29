@@ -143,6 +143,7 @@ import org.rudy.chat.messenger.NotificationCenter;
 import org.rudy.chat.messenger.PasskeysController;
 import org.rudy.chat.messenger.PushListenerController;
 import org.rudy.chat.messenger.R;
+import org.rudy.chat.messenger.RudyAuthenticator;
 import org.rudy.chat.messenger.SRPHelper;
 import org.rudy.chat.messenger.SharedConfig;
 import org.rudy.chat.messenger.UserConfig;
@@ -2084,7 +2085,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             });
 
             subtitleView = new LinkSpanDrawable.LinksTextView(context);
-            subtitleView.setText(getString(activityMode == MODE_CHANGE_PHONE_NUMBER ? R.string.ChangePhoneHelp : R.string.StartText));
+            subtitleView.setText(activityMode == MODE_CHANGE_PHONE_NUMBER ? getString(R.string.ChangePhoneHelp) : getString(R.string.StartText) + "\n" + getString(R.string.RudyAuthPhoneHint));
             subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
             subtitleView.setGravity(Gravity.CENTER);
             subtitleView.setLineSpacing(dp(2), 1.0f);
@@ -3628,9 +3629,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 requestingPasskey = false;
                 if (err != null && ("EMPTY".equals(err) || "CANCELLED".equals(err))) {
                     if (subtitleView != null && "CANCELLED".equals(err)) {
-                        subtitleView.setText(AndroidUtilities.replaceArrows(AndroidUtilities.replaceSingleTag(getString(R.string.StartTextPasskey), () -> {
+                        subtitleView.setText(TextUtils.concat(AndroidUtilities.replaceArrows(AndroidUtilities.replaceSingleTag(getString(R.string.StartTextPasskey), () -> {
                             requestPasskey(true);
-                        }), true));
+                        }), true), "\n", getString(R.string.RudyAuthPhoneHint)));
                     }
                     return;
                 }
@@ -3793,6 +3794,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         private LinearLayout openFragmentButton;
         private RLottieImageView openFragmentImageView;
         private TextView openFragmentButtonText;
+        private TextView rudyContinueButton;
+        private boolean rudyCheckingActivation;
 
         private Bundle currentParams;
         private ProgressView progressView;
@@ -4124,6 +4127,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 openFragmentButton.setPadding(AndroidUtilities.dp(34), 0, AndroidUtilities.dp(34), 0);
                 ThemeBind.selectorBackground(openFragmentButton, Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(6), Theme.getColor(Theme.key_changephoneinfo_image2), Theme.getColor(Theme.key_chats_actionPressedBackground)), ThemeBind.of(Theme.key_changephoneinfo_image2), ThemeBind.of(Theme.key_chats_actionPressedBackground));
                 openFragmentButton.setOnClickListener(v -> {
+                    if (RudyAuthenticator.isBotUrl(url)) {
+                        RudyAuthenticator.openInTelegram(getContext(), url);
+                        return;
+                    }
                     try {
                         getContext().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                     } catch (Exception e) {
@@ -4157,6 +4164,22 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 bottomContainer = new FrameLayout(context);
                 bottomContainer.addView(errorViewSwitcher, LayoutHelper.createFrame(currentType == VIEW_CODE_FRAGMENT_SMS ? LayoutHelper.MATCH_PARENT : LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM, 0, 0, 0, 32));
                 addView(bottomContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
+
+                if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
+                    rudyContinueButton = new TextView(context);
+                    rudyContinueButton.setText(getString(R.string.RudyAuthActivatedContinue));
+                    rudyContinueButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+                    rudyContinueButton.setTypeface(AndroidUtilities.bold());
+                    rudyContinueButton.setGravity(Gravity.CENTER);
+                    rudyContinueButton.setSingleLine(true);
+                    rudyContinueButton.setEllipsize(TextUtils.TruncateAt.END);
+                    rudyContinueButton.setPadding(dp(16), 0, dp(16), 0);
+                    ThemeBind.textColor(rudyContinueButton, Theme.key_windowBackgroundWhiteBlueText4);
+                    rudyContinueButton.setBackground(Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_listSelector), 6, 6));
+                    rudyContinueButton.setOnClickListener(v -> continueAfterRudyActivation());
+                    rudyContinueButton.setVisibility(GONE);
+                    bottomContainer.addView(rudyContinueButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 44, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM, 0, 0, 0, 8));
+                }
             } else {
                 centerContainer.addView(errorViewSwitcher, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM, 0, 0, 0, 32));
             }
@@ -4356,6 +4379,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (currentType != AUTH_TYPE_FRAGMENT_SMS) {
                 problemText.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
             }
+            if (rudyContinueButton != null) {
+                rudyContinueButton.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
+                rudyContinueButton.setBackground(Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_listSelector), 6, 6));
+            }
             wrongCode.setTextColor(Theme.getColor(Theme.key_text_RedBold));
         }
 
@@ -4384,7 +4411,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
             isResendingCode = true;
             timeText.invalidate();
-            problemText.invalidate();
+            if (problemText != null) {
+                problemText.invalidate();
+            }
 
             final Bundle params = new Bundle();
             params.putString("phone", phone);
@@ -4421,25 +4450,91 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         setPage(VIEW_PAY, true, params, true);
                     }
                 } else {
-                    if (error.text != null) {
-                        if (error.text.contains("PHONE_NUMBER_INVALID")) {
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.InvalidPhoneNumber));
-                        } else if (error.text.contains("PHONE_CODE_EMPTY") || error.text.contains("PHONE_CODE_INVALID")) {
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.InvalidCode));
-                        } else if (error.text.contains("PHONE_CODE_EXPIRED")) {
-                            onBackPressed(true);
-                            setPage(VIEW_PHONE_INPUT, true, null, true);
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.CodeExpired));
-                        } else if (error.text.startsWith("FLOOD_WAIT")) {
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.FloodWait));
-                        } else if (error.code != -1000) {
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.ErrorOccurred) + "\n" + error.text);
-                        }
-                    }
+                    showResendCodeError(error);
                 }
                 tryHideProgress(false);
             }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
             tryShowProgress(reqId);
+        }
+
+        private void showResendCodeError(TLRPC.TL_error error) {
+            if (error == null || error.text == null) {
+                return;
+            }
+            if (error.text.contains("PHONE_NUMBER_INVALID")) {
+                needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.InvalidPhoneNumber));
+            } else if (error.text.contains("PHONE_CODE_EMPTY") || error.text.contains("PHONE_CODE_INVALID")) {
+                needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.InvalidCode));
+            } else if (error.text.contains("PHONE_CODE_EXPIRED")) {
+                onBackPressed(true);
+                setPage(VIEW_PHONE_INPUT, true, null, true);
+                needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.CodeExpired));
+            } else if (error.text.startsWith("FLOOD_WAIT")) {
+                needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.FloodWait));
+            } else if (error.code != -1000) {
+                needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.ErrorOccurred) + "\n" + error.text);
+            }
+        }
+
+        // Rudy Authenticator, not-linked form: the user says the number is linked now. auth.resendCode answers with
+        // the linked form (a fresh code is in the bot chat) or with the not-linked form again.
+        private void continueAfterRudyActivation() {
+            if (nextPressed || rudyCheckingActivation || isResendingCode || isRequestingFirebaseSms) {
+                return;
+            }
+            rudyCheckingActivation = true;
+
+            final Bundle params = new Bundle();
+            params.putString("phone", phone);
+            params.putString("ephone", emailPhone);
+            params.putString("phoneFormated", requestPhone);
+            // The answer usually renders this same view again: keep where back leads (prevType == currentType would
+            // make back re-open this view forever).
+            params.putInt("prevType", prevType);
+
+            TLRPC.TL_auth_resendCode req = new TLRPC.TL_auth_resendCode();
+            req.phone_number = requestPhone;
+            req.phone_code_hash = phoneHash;
+            int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+                rudyCheckingActivation = false;
+                tryHideProgress(false);
+                if (error == null && response instanceof TLRPC.auth_SentCode) {
+                    final TLRPC.auth_SentCode res = (TLRPC.auth_SentCode) response;
+                    final boolean stillNotLinked = res.type instanceof TLRPC.TL_auth_sentCodeTypeFragmentSms && RudyAuthenticator.isActivationUrl(res.type.url);
+                    fillNextCodeParams(params, res);
+                    if (stillNotLinked) {
+                        BulletinFactory.of(slideViewsContainer, null).createSimpleBulletin(R.raw.chats_infotip, getString(R.string.RudyAuthNotActivatedYet)).show();
+                    }
+                } else {
+                    showResendCodeError(error);
+                }
+            }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
+            tryShowProgress(reqId);
+        }
+
+        // The Fragment SMS view renders three forms: a real Fragment url, the Rudy Authenticator bot (the code is in the
+        // bot chat) and the bot's not-linked form. One view instance switches between them, so every call sets them all.
+        private void updateFragmentSmsForm() {
+            if (currentType != AUTH_TYPE_FRAGMENT_SMS || openFragmentButtonText == null) {
+                return;
+            }
+            final boolean bot = RudyAuthenticator.isBotUrl(url);
+            final boolean notLinked = bot && RudyAuthenticator.isActivationUrl(url);
+
+            if (activityMode != MODE_CANCEL_ACCOUNT_DELETION) {
+                titleTextView.setText(getString(notLinked ? R.string.RudyAuthActivateTitle : bot ? R.string.RudyAuthSentCodeTitle : R.string.SentSmsCodeTitle));
+            }
+            openFragmentButtonText.setText(getString(notLinked ? R.string.RudyAuthActivateButton : bot ? R.string.RudyAuthOpenBot : R.string.OpenFragment));
+            openFragmentImageView.setVisibility(bot ? GONE : VISIBLE);
+
+            if (rudyContinueButton != null) {
+                rudyContinueButton.setVisibility(notLinked ? VISIBLE : GONE);
+                ViewGroup.LayoutParams lp = errorViewSwitcher.getLayoutParams();
+                if (lp instanceof FrameLayout.LayoutParams) {
+                    ((FrameLayout.LayoutParams) lp).bottomMargin = dp(notLinked ? 56 : 32);
+                    errorViewSwitcher.setLayoutParams(lp);
+                }
+            }
         }
 
         @Override
@@ -4580,6 +4675,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 length = 5;
             }
             url = params.getString("url");
+            updateFragmentSmsForm();
 
             nextCodeParams = null;
             nextCodeAuth = null;
@@ -4653,7 +4749,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 } else if (currentType == AUTH_TYPE_CALL) {
                     str = AndroidUtilities.replaceTags(LocaleController.formatString("SentCallOnly", R.string.SentCallOnly, LocaleController.addNbsp(number)));
                 } else if (currentType == AUTH_TYPE_FRAGMENT_SMS) {
-                    str = AndroidUtilities.replaceTags(LocaleController.formatString("SentFragmentCode", R.string.SentFragmentCode, LocaleController.addNbsp(number)));
+                    if (RudyAuthenticator.isActivationUrl(url)) {
+                        str = getString(R.string.RudyAuthActivateText);
+                    } else if (RudyAuthenticator.isBotUrl(url)) {
+                        str = AndroidUtilities.replaceTags(formatString(R.string.RudyAuthSentCode, LocaleController.addNbsp(number)));
+                    } else {
+                        str = AndroidUtilities.replaceTags(LocaleController.formatString("SentFragmentCode", R.string.SentFragmentCode, LocaleController.addNbsp(number)));
+                    }
                 }
             }
             confirmTextView.setText(str);
@@ -4663,7 +4765,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     if (nextType == AUTH_TYPE_FLASH_CALL || nextType == AUTH_TYPE_CALL || nextType == AUTH_TYPE_MISSED_CALL) {
                         problemText.setText(getString(R.string.DidNotGetTheCodePhone));
                     } else if (nextType == AUTH_TYPE_FRAGMENT_SMS) {
-                        problemText.setText(getString(R.string.DidNotGetTheCodeFragment));
+                        // Rudy: next_type codeTypeFragmentSms means the code is resent by the Rudy Authenticator bot.
+                        problemText.setText(getString(R.string.RudyAuthDidNotGetCode));
                     } else if (nextType == 0) {
                         problemText.setText(getString(R.string.DidNotGetTheCode));
                     } else {
