@@ -2657,6 +2657,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             }
                         }
 
+                        applyNearestCountry();
+
                         if (activityMode == MODE_CHANGE_PHONE_NUMBER) {
                             String number = PhoneFormat.stripExceptNumbers(UserConfig.getInstance(currentAccount).getClientPhone());
                             boolean ok = false;
@@ -2853,19 +2855,26 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             countryOutlineView.animateSelection(cs != null ? 1f : 0f);
         }
 
+        // Rudy: the country help.getNearestDc (or the SIM) names, as an ISO code ("IR"). It is applied again when
+        // help.getCountriesList replaces the list, so a list that arrives later never leaves the field empty.
+        private String nearestCountryIso;
+
         private void setCountry(HashMap<String, String> languageMap, String country) {
-            String name = languageMap.get(country);
-            if (name != null && countriesArray != null) {
-                CountrySelectActivity.Country countryWithCode = null;
-                for (int i = 0; i < countriesArray.size(); i++) {
-                    if (countriesArray.get(i) != null && countriesArray.get(i).name.equals(country)) {
-                        countryWithCode = countriesArray.get(i);
-                        break;
-                    }
-                }
-                if (countryWithCode != null) {
-                    codeField.setText(countryWithCode.code);
+            nearestCountryIso = country;
+            applyNearestCountry();
+        }
+
+        private void applyNearestCountry() {
+            if (nearestCountryIso == null || countriesArray == null || codeField.length() != 0) {
+                return;
+            }
+            for (int i = 0; i < countriesArray.size(); i++) {
+                CountrySelectActivity.Country c = countriesArray.get(i);
+                // Match the ISO code: the names are localized ("Iran", "ایران") and never equal "IR"
+                if (c != null && nearestCountryIso.equalsIgnoreCase(c.shortname)) {
+                    codeField.setText(c.code);
                     countryState = COUNTRY_STATE_NOT_SET_OR_VALID;
+                    return;
                 }
             }
         }
