@@ -6291,6 +6291,7 @@ public class EmojiView extends FrameLayout implements
         boolean changed = getVisibility() != visibility;
         super.setVisibility(visibility);
         if (changed) {
+            FileLog.d("RUDYGIF EmojiView.setVisibility " + visibility + " account=" + currentAccount + " stickersGridAdapter=" + (stickersGridAdapter != null) + " gifGridView=" + (gifGridView != null) + " view=" + System.identityHashCode(this));
             if (visibility != GONE) {
                 Emoji.sortEmoji();
                 emojiAdapter.notifyDataSetChanged();
@@ -6400,6 +6401,7 @@ public class EmojiView extends FrameLayout implements
         long prevHash = MediaDataController.calcDocumentsHash(recentGifs, Integer.MAX_VALUE);
         recentGifs = MediaDataController.getInstance(currentAccount).getRecentGifs();
         long newHash = MediaDataController.calcDocumentsHash(recentGifs, Integer.MAX_VALUE);
+        FileLog.d("RUDYGIF EmojiView.updateRecentGifs account=" + currentAccount + " prev=" + prevSize + " now=" + recentGifs.size() + " gifTabs=" + (gifTabs != null) + " gifAdapter=" + (gifAdapter != null) + " adapterIsRecent=" + (gifGridView != null && gifGridView.getAdapter() == gifAdapter) + " view=" + System.identityHashCode(this));
         if (gifTabs != null && prevSize == 0 && !recentGifs.isEmpty() || prevSize != 0 && recentGifs.isEmpty()) {
             updateGifTabs();
         }
@@ -8879,6 +8881,7 @@ public class EmojiView extends FrameLayout implements
 
             if (withRecent) {
                 itemsCount += recentItemsCount;
+                FileLog.d("RUDYGIF GifAdapter.updateItems recentGifs=" + recentGifs.size() + " recentItemsCount=" + recentItemsCount + " maxRows=" + maxRecentRowsCount + " results=" + results.size());
             }
 
             if (!results.isEmpty()) {
@@ -9153,6 +9156,7 @@ public class EmojiView extends FrameLayout implements
 
             if (!withRecent) {
                 if (gifGridView.getAdapter() != this) {
+                    FileLog.d("RUDYGIF gifGridView -> search adapter (processResponse query=" + query + ")");
                     gifGridView.setAdapter(this);
                 }
                 if (isEmoji && !TextUtils.isEmpty(query) && TextUtils.isEmpty(offset)) {

@@ -375,6 +375,7 @@ public class MediaDataController extends BaseController {
         featuredStickerSets[1].clear();
         unreadStickerSets[0].clear();
         unreadStickerSets[1].clear();
+        FileLog.d("RUDYGIF cleanup account=" + currentAccount + " had=" + recentGifs.size() + " loaded=" + recentGifsLoaded + " at " + android.util.Log.getStackTraceString(new Throwable()).replace('\n', '|'));
         recentGifs.clear();
         stickerSetsById.clear();
         installedStickerSetsById.clear();
@@ -1058,6 +1059,7 @@ public class MediaDataController extends BaseController {
     public void removeRecentGif(TLRPC.Document document) {
         for (int i = 0, N = recentGifs.size(); i < N; i++) {
             if (recentGifs.get(i).id == document.id) {
+                FileLog.d("RUDYGIF removeRecentGif doc=" + document.id);
                 recentGifs.remove(i);
                 break;
             }
@@ -1114,6 +1116,7 @@ public class MediaDataController extends BaseController {
         if (!found) {
             recentGifs.add(0, document);
         }
+        FileLog.d("RUDYGIF addRecentGif account=" + currentAccount + " doc=" + document.id + " found=" + found + " size=" + recentGifs.size() + " limitDefault=" + getMessagesController().savedGifsLimitDefault + " limitPremium=" + getMessagesController().savedGifsLimitPremium + " premium=" + UserConfig.getInstance(currentAccount).isPremium());
         if ((recentGifs.size() > getMessagesController().savedGifsLimitDefault && !UserConfig.getInstance(currentAccount).isPremium()) || recentGifs.size() > getMessagesController().savedGifsLimitPremium) {
             TLRPC.Document old = recentGifs.remove(recentGifs.size() - 1);
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
@@ -1961,6 +1964,9 @@ public class MediaDataController extends BaseController {
                         }
                     }
                     cursor.dispose();
+                    if (gif) {
+                        FileLog.d("RUDYGIF cache read account=" + currentAccount + " size=" + arrayList.size());
+                    }
                     AndroidUtilities.runOnUIThread(() -> {
                         if (gif) {
                             recentGifs = arrayList;
@@ -2018,6 +2024,7 @@ public class MediaDataController extends BaseController {
                         TLRPC.TL_messages_savedGifs res = (TLRPC.TL_messages_savedGifs) response;
                         arrayList = res.gifs;
                     }
+                    FileLog.d("RUDYGIF getSavedGifs account=" + currentAccount + " hash=" + req.hash + " response=" + (response == null ? "null" : response.getClass().getSimpleName()) + " error=" + (error == null ? "none" : error.text) + " size=" + (arrayList == null ? -1 : arrayList.size()));
                     processLoadedRecentDocuments(type, arrayList, true, 0, true);
                 });
             } else {
@@ -2179,6 +2186,9 @@ public class MediaDataController extends BaseController {
                         editor.putLong("lastStickersLoadTimeFavs", System.currentTimeMillis()).apply();
                     }
 
+                }
+                if (gif) {
+                    FileLog.d("RUDYGIF processLoaded server account=" + currentAccount + " documents=" + (documents == null ? -1 : documents.size()) + " replace=" + replace);
                 }
                 if (documents != null) {
                     if (gif) {
