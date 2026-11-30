@@ -200,6 +200,15 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
     /** The map's own view when it is a texture: the glass captures it as it is. */
     @Nullable
     private TextureView mapTexture;
+    /** The map draws into its own view (no GL surface, no texture): the glass captures the view itself. */
+    private boolean capturingMapView, mapViewCaptureScheduled;
+    private final Runnable mapViewCaptureRunnable = () -> {
+        mapViewCaptureScheduled = false;
+        glassEngine.invalidate();
+        if (fragmentView != null) {
+            fragmentView.invalidate();
+        }
+    };
     /** A copy of the map's surface when the map is a GL surface, which the glass cannot capture. */
     @Nullable
     private MapGlassSnapshot mapSnapshot;
@@ -454,6 +463,9 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         mapTypeButton.addSubItem(map_list_menu_satellite, R.drawable.msg_satellite, getString(R.string.Satellite));
         mapTypeButton.addSubItem(map_list_menu_hybrid, R.drawable.msg_hybrid, getString(R.string.Hybrid));
         mapTypeButton.setContentDescription(getString(R.string.AccDescrMoreOptions));
+        if (!ApplicationLoader.getMapsProvider().supportsMapTypes()) {
+            mapTypeButton.setVisibility(View.GONE);
+        }
         if (chatLocation != null) {
             simpleActionBar.setTitle(getString(R.string.ChatLocation));
         } else if (messageObject != null) {
@@ -1043,6 +1055,12 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
 
         mapView = ApplicationLoader.getMapsProvider().onCreateMapView(context);
         mapView.getView().setAlpha(0f);
+        mapView.setOnDrawListener(() -> {
+            if (!capturingMapView && !mapViewCaptureScheduled && mapSnapshot != null) {
+                mapViewCaptureScheduled = true;
+                AndroidUtilities.runOnUIThread(mapViewCaptureRunnable);
+            }
+        });
         mapView.setOnDispatchTouchEventInterceptor((ev, origMethod) -> {
             pokeMapSnapshot();
             MotionEvent eventToRecycle = null;
@@ -1367,6 +1385,20 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                 canvas.translate(captureRect.left, captureRect.top);
                 mapTexture.draw(canvas);
                 canvas.restore();
+            } else if (mapSnapshot != null && mapTexture == null && !mapSnapshot.hasSurface() && findChild(map, SurfaceView.class) == null) {
+                // a map drawn in its own view (OpenStreetMap): drawn straight into the capture
+                final int count = canvas.save();
+                canvas.translate(map.getX(), map.getY());
+                if (map.getAlpha() < 1f) {
+                    canvas.saveLayerAlpha(0, 0, map.getWidth(), map.getHeight(), (int) (255 * map.getAlpha()));
+                }
+                capturingMapView = true;
+                try {
+                    map.draw(canvas);
+                } finally {
+                    capturingMapView = false;
+                    canvas.restoreToCount(count);
+                }
             } else if (mapSnapshot != null) {
                 captureRect.set(map.getX(), map.getY(), map.getX() + map.getWidth(), map.getY() + map.getHeight());
                 mapSnapshot.draw(canvas, captureRect, map.getAlpha());

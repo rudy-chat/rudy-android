@@ -102,8 +102,9 @@ public class ApplicationLoader extends Application {
         return mapsProvider;
     }
 
+    /** OpenStreetMap on Rudy's tile server: Google's maps need a Google key and are blocked for many users. */
     protected IMapsProvider onCreateMapsProvider() {
-        return new GoogleMapsProvider();
+        return new OSMDroidMapsProvider();
     }
 
     public static PushListenerController.IPushListenerServiceProvider getPushProvider() {

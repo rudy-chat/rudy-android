@@ -34,7 +34,7 @@ public class HuaweiApplicationLoader extends ApplicationLoader {
     @Override
     protected IMapsProvider onCreateMapsProvider() {
         if (PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices()) {
-            return new GoogleMapsProvider();
+            return new OSMDroidMapsProvider();
         }
         return new HuaweiMapsProvider();
     }

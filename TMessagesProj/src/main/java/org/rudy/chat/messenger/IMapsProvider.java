@@ -32,6 +32,11 @@ public interface IMapsProvider {
     String getMapsAppPackageName();
     int getInstallMapsString();
 
+    /** Whether the map has satellite and hybrid types besides the normal one. */
+    default boolean supportsMapTypes() {
+        return true;
+    }
+
     interface IMap {
         void setMapType(int mapType);
         void animateCamera(ICameraUpdate update);
@@ -69,6 +74,13 @@ public interface IMapsProvider {
         void setOnLayoutListener(Runnable callback);
         default GLSurfaceView getGlSurfaceView() {
             return null;
+        }
+
+        /**
+         * Called after each frame the map draws into its own view (a map that draws in a plain view, not a GL
+         * surface or a texture): screens that capture the map, as for a glass over it, capture it again then.
+         */
+        default void setOnDrawListener(Runnable callback) {
         }
     }
 
