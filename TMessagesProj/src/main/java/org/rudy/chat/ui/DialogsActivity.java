@@ -93,6 +93,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.LinearSmoothScroller;
 import org.rudy.chat.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
@@ -9666,6 +9667,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             offset = -dp(DialogStoriesCell.HEIGHT_IN_DP);
         }
         if (animated) {
+            final int firstVisible = viewPages[0].layoutManager.findFirstVisibleItemPosition();
+            if (firstVisible != RecyclerView.NO_POSITION && firstVisible <= position + 3 && offset == 0) {
+                // Target is on screen or just above it: the helper's jump does notifyDataSetChanged() and swaps every
+                // cell, which blanks/reloads the list when the target is already visible (tap on the active Chats tab).
+                // A plain smooth scroll snapped to the padded top is enough and also expands the stories.
+                final LinearSmoothScroller smoothScroller = new LinearSmoothScroller(viewPages[0].listView.getContext()) {
+                    @Override
+                    protected int getVerticalSnapPreference() {
+                        return SNAP_TO_START;
+                    }
+                };
+                smoothScroller.setTargetPosition(position);
+                viewPages[0].layoutManager.startSmoothScroll(smoothScroller);
+                resetScroll();
+                return;
+            }
             viewPages[0].scrollHelper.setScrollDirection(RecyclerAnimationScrollHelper.SCROLL_DIRECTION_UP);
             viewPages[0].scrollHelper.scrollToPosition(position, offset, false, true);
             resetScroll();
