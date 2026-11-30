@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--Rudy Authenticator: login codes through the Telegram bot-->
-    <string name="RudyAuthPhoneHint">کد ورود از طریق ربات رسمی رودی در تلگرام ارسال می‌شه.</string>
     <string name="RudyAuthActivateTitle">ابتدا دریافت کد رو فعال کن</string>
     <string name="RudyAuthActivateText">برای دریافت کد ورود، وارد ربات رسمی رودی در تلگرام شو و شماره خودت رو به اشتراک بذار.</string>
     <string name="RudyAuthActivateButton">فعال‌سازی در تلگرام</string>

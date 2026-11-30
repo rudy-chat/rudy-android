@@ -53,7 +53,6 @@
     <string name="DidNotGetTheCodeSms">Send the code as an SMS</string>
     <string name="DidNotGetTheCodeFragment">Get a code via Fragment</string>
     <!--Rudy Authenticator: login codes through the Telegram bot-->
-    <string name="RudyAuthPhoneHint">Login codes are sent by Rudy\'s official bot in Telegram.</string>
     <string name="RudyAuthActivateTitle">Turn on code delivery first</string>
     <string name="RudyAuthActivateText">To get your login code, open Rudy\'s official bot in Telegram and share your number.</string>
     <string name="RudyAuthActivateButton">Activate in Telegram</string>
