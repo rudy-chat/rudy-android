@@ -9285,7 +9285,9 @@ public class EmojiView extends FrameLayout implements
             if (gifGridView.getAdapter() == gifSearchAdapter && gifSearchAdapter.results.isEmpty()) {
                 return 0;
             }
-            return getItemCount() - 1;
+            // Only the optional search-field row (addSearch) is outside the flow; the old "- 1" dropped
+            // the last GIF, so a lone saved GIF got span 0 (zero width) when there are no trending results.
+            return getItemCount() - (gifAdapter.addSearch ? 1 : 0);
         }
 
         public Size getSizeForItem(TLRPC.Document document) {
