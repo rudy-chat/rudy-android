@@ -282,7 +282,8 @@ public class SharedConfig {
     private static final Object localIdSync = new Object();
 
 //    public static int saveToGalleryFlags;
-    public static int mapPreviewType = 2;
+    // map previews in secret chats: 0 = Rudy's server (upload.getWebFile), 2 = none; Google (1) and Yandex (3) are gone
+    public static int mapPreviewType = 0;
     public static int searchEngineType = 0;
     public static String searchEngineCustomURLQuery, searchEngineCustomURLAutocomplete;
     public static boolean chatBubbles = Build.VERSION.SDK_INT >= 30;
@@ -597,7 +598,7 @@ public class SharedConfig {
 
             preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
             SaveToGallerySettingsHelper.load(preferences);
-            mapPreviewType = preferences.getInt("mapPreviewType", 2);
+            mapPreviewType = normalizeMapPreviewType(preferences.getInt("mapPreviewType", 0));
             searchEngineType = preferences.getInt("searchEngineType", 0);
             raiseToListen = preferences.getBoolean("raise_to_listen", true);
             raiseToSpeak = preferences.getBoolean("raise_to_speak", false);
@@ -1236,8 +1237,13 @@ public class SharedConfig {
         return preferences.contains("mapPreviewType");
     }
 
+    /** Google's and Yandex's static maps are not used: a choice of them is the server's preview. */
+    public static int normalizeMapPreviewType(int value) {
+        return value == 2 ? 2 : 0;
+    }
+
     public static void setSecretMapPreviewType(int value) {
-        mapPreviewType = value;
+        mapPreviewType = normalizeMapPreviewType(value);
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         SharedPreferences.Editor editor = preferences.edit();
         editor.putInt("mapPreviewType", mapPreviewType);

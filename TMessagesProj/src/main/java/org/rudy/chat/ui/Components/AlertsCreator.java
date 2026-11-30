@@ -1682,19 +1682,9 @@ public class AlertsCreator {
     public static AlertDialog showSecretLocationAlert(Context context, int currentAccount, final Runnable onSelectRunnable, boolean inChat, Theme.ResourcesProvider resourcesProvider) {
         ArrayList<String> arrayList = new ArrayList<>();
         ArrayList<Integer> types = new ArrayList<>();
-        int providers = MessagesController.getInstance(currentAccount).availableMapProviders;
-        if ((providers & 1) != 0) {
-            arrayList.add(LocaleController.getString(R.string.MapPreviewProviderTelegram));
-            types.add(0);
-        }
-        if ((providers & 2) != 0) {
-            arrayList.add(LocaleController.getString(R.string.MapPreviewProviderGoogle));
-            types.add(1);
-        }
-        if ((providers & 4) != 0) {
-            arrayList.add(LocaleController.getString(R.string.MapPreviewProviderYandex));
-            types.add(3);
-        }
+        // the server's previews or none: Google's and Yandex's static maps are not offered
+        arrayList.add(LocaleController.getString(R.string.MapPreviewProviderTelegram));
+        types.add(0);
         arrayList.add(LocaleController.getString(R.string.MapPreviewProviderNobody));
         types.add(2);
 

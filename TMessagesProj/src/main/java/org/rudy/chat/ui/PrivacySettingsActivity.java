@@ -1224,20 +1224,10 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     } else if (position == botsBiometryRow) {
                         textCell.setText(getString(R.string.PrivacyBiometryBotsButton), true);
                     } else if (position == secretMapRow) {
-                        switch (SharedConfig.mapPreviewType) {
-                            case 0:
-                                value = getString("MapPreviewProviderTelegram", R.string.MapPreviewProviderTelegram);
-                                break;
-                            case 1:
-                                value = getString("MapPreviewProviderGoogle", R.string.MapPreviewProviderGoogle);
-                                break;
-                            case 2:
-                                value = getString("MapPreviewProviderNobody", R.string.MapPreviewProviderNobody);
-                                break;
-                            case 3:
-                            default:
-                                value = getString("MapPreviewProviderYandex", R.string.MapPreviewProviderYandex);
-                                break;
+                        if (SharedConfig.mapPreviewType == 2) {
+                            value = getString("MapPreviewProviderNobody", R.string.MapPreviewProviderNobody);
+                        } else {
+                            value = getString("MapPreviewProviderTelegram", R.string.MapPreviewProviderTelegram);
                         }
                         textCell.setTextAndValue(getString("MapPreviewProvider", R.string.MapPreviewProvider), value, secretMapUpdate, true);
                         secretMapUpdate = false;
