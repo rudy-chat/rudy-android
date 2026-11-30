@@ -13,7 +13,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.location.Address;
-import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -1047,15 +1046,14 @@ public class LocationController extends BaseController implements NotificationCe
             TLRPC.TL_messageMediaVenue streetLocation = null;
             TL_stories.TL_geoPointAddress streetAddress = new TL_stories.TL_geoPointAddress();
             try {
-                Geocoder gcd = new Geocoder(ApplicationLoader.applicationContext, finalLocale);
-                List<Address> addresses = gcd.getFromLocation(location.getLatitude(), location.getLongitude(), 1);
+                // Rudy's geocoder (OpenStreetMap) in place of Android's, whose backend is Google
+                List<Address> addresses = RudyGeocoder.getFromLocation(location.getLatitude(), location.getLongitude(), finalLocale);
                 List<Address> engAddresses = null;
                 if (type == TYPE_STORY) {
                     if (englishLocale == finalLocale) {
                         engAddresses = addresses;
                     } else {
-                        Geocoder gcd2 = new Geocoder(ApplicationLoader.applicationContext, englishLocale);
-                        engAddresses = gcd2.getFromLocation(location.getLatitude(), location.getLongitude(), 1);
+                        engAddresses = RudyGeocoder.getFromLocation(location.getLatitude(), location.getLongitude(), englishLocale);
                     }
                 }
                 if (addresses.size() > 0) {

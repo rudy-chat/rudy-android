@@ -9,14 +9,14 @@
 package org.rudy.chat.ui.Adapters;
 
 import android.location.Address;
-import android.location.Geocoder;
+import android.location.Location;
 import android.text.TextUtils;
 
 import org.rudy.chat.messenger.AndroidUtilities;
-import org.rudy.chat.messenger.ApplicationLoader;
 import org.rudy.chat.messenger.LocaleController;
 import org.rudy.chat.messenger.LocationController;
 import org.rudy.chat.messenger.R;
+import org.rudy.chat.messenger.RudyGeocoder;
 import org.rudy.chat.messenger.Utilities;
 import org.rudy.chat.tgnet.TLRPC;
 import org.rudy.chat.tgnet.tl.TL_stories;
@@ -48,6 +48,7 @@ public abstract class BaseLocationAdapter extends AdapterWithDiffUtils {
     private Runnable searchRunnable;
     private int searchId;
     protected boolean searchInProgress;
+    private Location searchNear;
 
     public void destroy() {
         cancelSearch();
@@ -80,6 +81,11 @@ public abstract class BaseLocationAdapter extends AdapterWithDiffUtils {
         }
     }
 
+    /** Where the map is: search results near it come first. */
+    public void setSearchNear(Location location) {
+        searchNear = location == null ? null : new Location(location);
+    }
+
     public boolean isSearching() {
         return searchInProgress;
     }
@@ -88,21 +94,20 @@ public abstract class BaseLocationAdapter extends AdapterWithDiffUtils {
         return lastFoundQuery;
     }
 
-    // Addresses come from the Geocoder: the venue bot (Foursquare) is gone
+    // Addresses come from the geocoder (Rudy's, on OpenStreetMap data, in place of Android's Google one)
     private void searchLocations(final String query) {
         final int id = ++searchId;
         final Locale locale = LocaleController.getInstance().getCurrentLocale();
         final Locale englishLocale = stories ?  locale.getLanguage().contains("en") ? locale : Locale.US : null;
+        final Location near = searchNear;
         Utilities.globalQueue.postRunnable(() -> {
             final ArrayList<TLRPC.TL_messageMediaVenue> locations = new ArrayList<>();
             try {
                 final int maxCount = biz ? 10 : 5;
-                Geocoder geocoder = new Geocoder(ApplicationLoader.applicationContext, locale);
-                List<Address> addresses = geocoder.getFromLocationName(query, 5);
+                List<Address> addresses = RudyGeocoder.getFromLocationName(query, 5, locale, near);
                 List<Address> engAddresses = null;
                 if (stories) {
-                    geocoder = new Geocoder(ApplicationLoader.applicationContext, englishLocale);
-                    engAddresses = geocoder.getFromLocationName(query, 5);
+                    engAddresses = RudyGeocoder.getFromLocationName(query, 5, englishLocale, near);
                 }
                 HashSet<String> countries = new HashSet<>();
                 HashSet<String> cities = new HashSet<>();
@@ -192,6 +197,43 @@ public abstract class BaseLocationAdapter extends AdapterWithDiffUtils {
                             countryBuilder.append(", ");
                         }
                         countryBuilder.append(arg);
+                    }
+
+                    if (!biz && RudyGeocoder.isPlace(address)) {
+                        TLRPC.TL_messageMediaVenue placeLocation = new TLRPC.TL_messageMediaVenue();
+                        placeLocation.geo = new TLRPC.TL_geoPoint();
+                        placeLocation.geo.lat = lat;
+                        placeLocation.geo._long = _long;
+                        placeLocation.query_id = -1;
+                        placeLocation.title = address.getFeatureName();
+                        placeLocation.icon = "pin";
+                        placeLocation.address = streetBuilder != null && streetBuilder.length() > 0 ? streetBuilder.toString() : cityBuilder.length() > 0 ? cityBuilder.toString() : LocaleController.getString(R.string.PassportAddress);
+                        if (engAddress != null) {
+                            placeLocation.geoAddress = new TL_stories.TL_geoPointAddress();
+                            placeLocation.geoAddress.country_iso2 = engAddress.getCountryCode();
+                            String engCity = engAddress.getLocality();
+                            if (TextUtils.isEmpty(engCity)) {
+                                engCity = engAddress.getAdminArea();
+                            }
+                            if (!TextUtils.isEmpty(engAddress.getAdminArea())) {
+                                placeLocation.geoAddress.state = engAddress.getAdminArea();
+                                placeLocation.geoAddress.flags |= 1;
+                            }
+                            if (!TextUtils.isEmpty(engCity)) {
+                                placeLocation.geoAddress.city = engCity;
+                                placeLocation.geoAddress.flags |= 2;
+                            }
+                            if (!TextUtils.isEmpty(engAddress.getFeatureName())) {
+                                placeLocation.geoAddress.street = engAddress.getFeatureName();
+                                placeLocation.geoAddress.flags |= 4;
+                            }
+                        }
+                        locations.add(placeLocation);
+                        if (locations.size() >= maxCount) {
+                            break;
+                        }
+                        // the place stands for its street: the city and the country follow as for any address
+                        streetBuilder = null;
                     }
 
                     if (biz) {

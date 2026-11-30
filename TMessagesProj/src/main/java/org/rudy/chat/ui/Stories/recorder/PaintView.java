@@ -32,7 +32,6 @@ import android.graphics.SweepGradient;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.location.Address;
-import android.location.Geocoder;
 import android.os.Build;
 import android.os.Looper;
 import android.text.Layout;
@@ -80,6 +79,7 @@ import org.rudy.chat.messenger.MediaController;
 import org.rudy.chat.messenger.MessageObject;
 import org.rudy.chat.messenger.MessagesController;
 import org.rudy.chat.messenger.R;
+import org.rudy.chat.messenger.RudyGeocoder;
 import org.rudy.chat.messenger.UserConfig;
 import org.rudy.chat.messenger.Utilities;
 import org.rudy.chat.messenger.VideoEditedInfo;
@@ -2163,8 +2163,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                         }
                         Utilities.globalQueue.postRunnable(() -> {
                             try {
-                                Geocoder gcd = new Geocoder(ApplicationLoader.applicationContext, LocaleController.getInstance().getCurrentLocale());
-                                List<Address> addresses = gcd.getFromLocationName(location.title, 1);
+                                List<Address> addresses = RudyGeocoder.getFromLocationName(location.title, 1, LocaleController.getInstance().getCurrentLocale(), null);
                                 if (addresses.size() <= 0) {
                                     return;
                                 }

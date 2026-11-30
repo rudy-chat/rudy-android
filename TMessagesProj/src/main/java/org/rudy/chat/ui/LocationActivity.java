@@ -548,6 +548,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                         }
                         updateEmptyView();
                         updateMapSnapshotRunning();
+                        searchAdapter.setSearchNear(userLocation != null ? userLocation : myLocation);
                         searchAdapter.searchDelayed(text);
                     }
                 });

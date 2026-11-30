@@ -9,7 +9,6 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.location.Address;
-import android.location.Geocoder;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
@@ -34,6 +33,7 @@ import org.rudy.chat.messenger.ImageReceiver;
 import org.rudy.chat.messenger.LocaleController;
 import org.rudy.chat.messenger.NotificationCenter;
 import org.rudy.chat.messenger.R;
+import org.rudy.chat.messenger.RudyGeocoder;
 import org.rudy.chat.messenger.SvgHelper;
 import org.rudy.chat.messenger.Utilities;
 import org.rudy.chat.messenger.WebFile;
@@ -531,8 +531,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
             progressDialog.showDelayed(200);
             Utilities.searchQueue.postRunnable(() -> {
                 try {
-                    Geocoder geocoder = new Geocoder(getContext(), LocaleController.getInstance().getCurrentLocale());
-                    List<Address> addresses = geocoder.getFromLocationName(address, 1);
+                    List<Address> addresses = RudyGeocoder.getFromLocationName(address, 1, LocaleController.getInstance().getCurrentLocale(), null);
                     if (!addresses.isEmpty()) {
                         Address geoAddress = addresses.get(0);
                         TLRPC.TL_channelLocation initialLocation = new TLRPC.TL_channelLocation();

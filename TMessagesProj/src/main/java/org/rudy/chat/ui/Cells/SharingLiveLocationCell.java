@@ -17,7 +17,6 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.location.Address;
-import android.location.Geocoder;
 import android.location.Location;
 import android.text.Layout;
 import android.text.SpannableString;
@@ -42,6 +41,7 @@ import org.rudy.chat.messenger.MessageObject;
 import org.rudy.chat.messenger.MessagesController;
 import org.rudy.chat.messenger.NotificationCenter;
 import org.rudy.chat.messenger.R;
+import org.rudy.chat.messenger.RudyGeocoder;
 import org.rudy.chat.messenger.UserConfig;
 import org.rudy.chat.messenger.UserObject;
 import org.rudy.chat.messenger.Utilities;
@@ -208,8 +208,7 @@ public class SharingLiveLocationCell extends FrameLayout implements Theme.Colora
             loading = true;
             Utilities.globalQueue.postRunnable(() -> {
                 try {
-                    Geocoder geocoder = new Geocoder(ApplicationLoader.applicationContext, LocaleController.getInstance().getCurrentLocale());
-                    List<Address> addresses = geocoder.getFromLocation(lat, _long, 1);
+                    List<Address> addresses = RudyGeocoder.getFromLocation(lat, _long, LocaleController.getInstance().getCurrentLocale());
                     if (addresses.isEmpty()) {
                         lastName = LocationController.detectOcean(_long, lat);
                         if (lastName == null) {

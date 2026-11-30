@@ -25,7 +25,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.location.Address;
-import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -62,6 +61,7 @@ import org.rudy.chat.messenger.MediaDataController;
 import org.rudy.chat.messenger.MessagesController;
 import org.rudy.chat.messenger.NotificationCenter;
 import org.rudy.chat.messenger.R;
+import org.rudy.chat.messenger.RudyGeocoder;
 import org.rudy.chat.messenger.SharedConfig;
 import org.rudy.chat.messenger.Utilities;
 import org.rudy.chat.messenger.time.SunDate;
@@ -1860,8 +1860,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         Utilities.globalQueue.postRunnable(() -> {
             String name;
             try {
-                Geocoder gcd = new Geocoder(ApplicationLoader.applicationContext, Locale.getDefault());
-                List<Address> addresses = gcd.getFromLocation(Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude, 1);
+                List<Address> addresses = RudyGeocoder.getFromLocation(Theme.autoNightLocationLatitude, Theme.autoNightLocationLongitude, Locale.getDefault());
                 if (addresses.size() > 0) {
                     name = addresses.get(0).getLocality();
                 } else {

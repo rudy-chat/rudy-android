@@ -275,6 +275,7 @@ public class ChatAttachAlertLocationLayout extends ChatAttachAlert.AttachAlertLa
                     searchListView.setVisibility(GONE);
                     emptyView.setVisibility(GONE);
                 }
+                searchAdapter.setSearchNear(userLocation != null ? userLocation : myLocation);
                 searchAdapter.searchDelayed(text);
             }
         });
