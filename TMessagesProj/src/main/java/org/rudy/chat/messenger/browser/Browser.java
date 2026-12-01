@@ -14,6 +14,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
@@ -190,6 +191,84 @@ public class Browser {
 
     public static void openUrl(final Context context, final String url, final boolean allowCustom, boolean tryTelegraph) {
         openUrl(context, Uri.parse(url), allowCustom, tryTelegraph);
+    }
+
+    private static final String[] RUDY_SITE_PATHS = {
+        "about", "beta", "developers", "download", "faq", "news", "premium", "privacy", "support", "terms",
+        "static", "tiles", "emoji", "botfather", "img", ".well-known", "robots.txt", "sitemap.xml", "og.png",
+        "favicon.ico", "favicon.svg", "apple-touch-icon.png", "404.html"
+    };
+
+    /**
+     * Rudy: the single list of rudy.chat website pages (home page and the first path segments above). These open in a
+     * real browser, never inside the app. Keep android:path entries of the rudy.chat filter in AndroidManifest.xml in sync.
+     */
+    public static boolean isRudySitePage(Uri uri) {
+        if (uri == null) return false;
+        try {
+            final String scheme = uri.getScheme();
+            if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) return false;
+            final String host = uri.getHost();
+            if (host == null || !(host.equalsIgnoreCase("rudy.chat") || host.equalsIgnoreCase("www.rudy.chat"))) return false;
+            String path = uri.getPath();
+            if (path == null || path.isEmpty() || path.equals("/")) return true;
+            if (path.startsWith("/")) path = path.substring(1);
+            final int slash = path.indexOf('/');
+            final String first = (slash >= 0 ? path.substring(0, slash) : path).toLowerCase();
+            for (String site : RUDY_SITE_PATHS) {
+                if (site.equals(first)) return true;
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+        return false;
+    }
+
+    /**
+     * Rudy: package of a real browser that is not this app (rudy.chat is a verified App Link of ours, so a plain
+     * ACTION_VIEW would come back to us). Default browser for a neutral URL first, then the first other handler.
+     */
+    public static String findExternalBrowserPackage(Context context) {
+        try {
+            final PackageManager pm = context.getPackageManager();
+            final String self = context.getPackageName();
+            final Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"));
+            probe.addCategory(Intent.CATEGORY_BROWSABLE);
+            final ResolveInfo def = pm.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY);
+            if (def != null && def.activityInfo != null) {
+                final String pkg = def.activityInfo.packageName;
+                if (pkg != null && !pkg.equals(self) && !pkg.equals("android")) {
+                    return pkg;
+                }
+            }
+            final List<ResolveInfo> list = pm.queryIntentActivities(probe, 0);
+            if (list != null) {
+                for (ResolveInfo info : list) {
+                    if (info.activityInfo != null && !self.equals(info.activityInfo.packageName)) {
+                        return info.activityInfo.packageName;
+                    }
+                }
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+        return null;
+    }
+
+    public static boolean openRudySiteInBrowser(Context context, Uri uri) {
+        final String pkg = findExternalBrowserPackage(context);
+        if (pkg == null) return false;
+        try {
+            final Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addCategory(Intent.CATEGORY_BROWSABLE);
+            intent.setPackage(pkg);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return true;
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+        return false;
     }
 
     public static boolean isTelegraphUrl(String url, boolean equals) {
@@ -401,7 +480,7 @@ public class Browser {
             _allowCustom = false;
         }
         final boolean allowCustom = _allowCustom;
-        if (tryTelegraph) {
+        if (tryTelegraph && !isRudySitePage(uri)) {
             try {
                 String host = AndroidUtilities.getHostAuthority(uri);
                 if (UserConfig.getInstance(UserConfig.selectedAccount).getCurrentUser() != null && (isTelegraphUrl(host, true) || "rudy.chat".equalsIgnoreCase(host) && (uri.toString().toLowerCase().contains("rudy.chat/faq") || uri.toString().toLowerCase().contains("rudy.chat/privacy") || uri.toString().toLowerCase().contains("rudy.chat/blog")))) {
@@ -500,6 +579,10 @@ public class Browser {
 
                     CustomTabsIntent intent = builder.build();
                     intent.setUseNewTask();
+                    if (intent.intent.getPackage() == null && isRudySitePage(uri)) {
+                        final String pkg = findExternalBrowserPackage(context);
+                        if (pkg != null) intent.intent.setPackage(pkg);
+                    }
                     intent.launchUrl(context, uri);
                     return;
                 }
@@ -607,6 +690,9 @@ public class Browser {
                     new Intent(Intent.ACTION_VIEW, uri);
             if (!TextUtils.isEmpty(browser)) {
                 intent.setPackage(browser);
+            } else if (!isIntentScheme && isRudySitePage(uri)) {
+                final String pkg = findExternalBrowserPackage(context);
+                if (pkg != null) intent.setPackage(pkg);
             }
             intent.putExtra(android.provider.Browser.EXTRA_CREATE_NEW_TAB, true);
             intent.putExtra(android.provider.Browser.EXTRA_APPLICATION_ID, context.getPackageName());
@@ -660,7 +746,7 @@ public class Browser {
     public static boolean openInExternalApp(Context context, String url, boolean allowIntent) {
         if (url == null) return false;
         try {
-            if (isTonsite(url) || isInternalUrl(url, null)) return false;
+            if (isTonsite(url) || isInternalUrl(url, null) || isRudySitePage(Uri.parse(url))) return false;
             Uri uri = Uri.parse(url);
             url = Browser.replace(
                 uri,
@@ -782,6 +868,12 @@ public class Browser {
 
     public static boolean isInternalUri(Uri uri, boolean all, boolean[] forceBrowser) {
         uri = rudyToTg(uri);
+        if (isRudySitePage(uri)) {
+            if (forceBrowser != null) {
+                forceBrowser[0] = true;
+            }
+            return false;
+        }
         String host = AndroidUtilities.getHostAuthority(uri);
         host = host != null ? host.toLowerCase() : "";
 

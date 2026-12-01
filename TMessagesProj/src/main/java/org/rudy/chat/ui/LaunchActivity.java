@@ -1555,6 +1555,27 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             // Rudy: rudy:// links are handled as tg:// links
             intent.setData(Browser.rudyToTg(intent.getData()));
         }
+        if (intent != null && Intent.ACTION_VIEW.equals(intent.getAction()) && Browser.isRudySitePage(intent.getData())) {
+            // Rudy: rudy.chat website pages (home, /privacy, ...) belong to the browser, not the app
+            final Uri siteUri = intent.getData();
+            intent.setAction(null);
+            intent.setData(null);
+            if (Browser.openRudySiteInBrowser(this, siteUri)) {
+                if (progress != null) {
+                    progress.end();
+                }
+                if (!isNew && !restore && openedTelegram) {
+                    finish();
+                }
+                return false;
+            }
+            // no other browser installed: fall back to the in-app browser
+            Browser.openInTelegramBrowser(this, siteUri.toString(), null);
+            if (progress != null) {
+                progress.end();
+            }
+            return false;
+        }
         if (GiftInfoBottomSheet.handleIntent(intent, progress)) {
             return true;
         }
