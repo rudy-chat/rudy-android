@@ -22,6 +22,14 @@ public final class RudyTheme {
 
     public static final int INK = 0xFF111113;
 
+    /** Link and @mention color in messages: a strong blue on light bubbles, a sky blue on dark or colored ones. */
+    public static final int LINK_ON_LIGHT = 0xFF1A6FD8;
+    public static final int LINK_ON_DARK = 0xFF8FD0FF;
+
+    public static int linkOn(int bubble) {
+        return androidx.core.graphics.ColorUtils.calculateLuminance(bubble) > 0.5 ? LINK_ON_LIGHT : LINK_ON_DARK;
+    }
+
     // Saved ids: never renumber or reuse. Telegram lists the home accent (index 0) first, then the others by
     // descending id, so the array order below is the order shown in Settings.
     public static final int[] ACCENT_IDS = {0, 18, 17, 16, 15, 14, 13, 12, 11};

@@ -894,6 +894,14 @@ public class Theme {
             currentColors.put(key_chat_outBubbleLocationPlaceholder, locationPlaceholderColor(accentHue, outBubble, isDarkTheme));
             currentColors.put(key_chat_inBubbleLocationPlaceholder, locationPlaceholderColor(accentHue, inBubble, isDarkTheme));
 
+            // Rudy: the accent pass paints links in the text color (black / white on the monochrome accents),
+            // so nobody could tell a link or @username from plain text. Links get a fixed blue that reads on the
+            // bubble they sit on.
+            if (parentTheme.assetName != null && parentTheme.assetName.startsWith("rudy_")) {
+                currentColors.put(key_chat_messageLinkIn, RudyTheme.linkOn(inBubble));
+                currentColors.put(key_chat_messageLinkOut, RudyTheme.linkOn(outBubble));
+            }
+
             int inMsgLink = currentColors.get(key_chat_messageLinkIn);
             if (inMsgLink == 0) {
                 inMsgLink = getColorFromTable(currentColors, key_chat_messageLinkIn, null);
