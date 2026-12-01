@@ -900,6 +900,11 @@ public class Theme {
             if (parentTheme.assetName != null && parentTheme.assetName.startsWith("rudy_")) {
                 currentColors.put(key_chat_messageLinkIn, RudyTheme.linkOn(inBubble));
                 currentColors.put(key_chat_messageLinkOut, RudyTheme.linkOn(outBubble));
+                // The undo toasts and bulletins ("Chat archived · Undo"): the accent pass tinted their
+                // background until the white text could not be read on Day. A fixed dark bar on every Rudy theme.
+                currentColors.put(key_undo_background, RudyTheme.TOAST_BACKGROUND);
+                currentColors.put(key_undo_infoColor, 0xffffffff);
+                currentColors.put(key_undo_cancelColor, RudyTheme.LINK_ON_DARK);
             }
 
             int inMsgLink = currentColors.get(key_chat_messageLinkIn);

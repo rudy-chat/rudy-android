@@ -25,6 +25,8 @@ public final class RudyTheme {
     /** Link and @mention color in messages: a strong blue on light bubbles, a sky blue on dark or colored ones. */
     public static final int LINK_ON_LIGHT = 0xFF1A6FD8;
     public static final int LINK_ON_DARK = 0xFF8FD0FF;
+    /** Undo toasts and bulletins: a dark graphite bar with white text on every Rudy theme. */
+    public static final int TOAST_BACKGROUND = 0xF0232327;
 
     public static int linkOn(int bubble) {
         return androidx.core.graphics.ColorUtils.calculateLuminance(bubble) > 0.5 ? LINK_ON_LIGHT : LINK_ON_DARK;
