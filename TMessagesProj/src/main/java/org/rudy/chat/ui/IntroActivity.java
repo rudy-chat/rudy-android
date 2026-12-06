@@ -998,14 +998,20 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         bottomPages.invalidate();
         glTexturesColor = Theme.getColor(Theme.key_windowBackgroundWhite);
         if (fromTheme) {
-            if (eglThread != null) {
-                eglThread.postRunnable(()->{
-                    eglThread.loadTexture(R.drawable.intro_powerful_mask, 17, Theme.getColor(Theme.key_windowBackgroundWhite), true);
-                    eglThread.updatePowerfulTextures();
+            // Rudy: capture the thread. The surface can be destroyed (field set to null) while this job is
+            // still queued, e.g. during the day/night switch animation before login; reading the field then crashed.
+            final EGLThread thread = eglThread;
+            if (thread != null) {
+                thread.postRunnable(()->{
+                    if (!thread.initied) {
+                        return;
+                    }
+                    thread.loadTexture(R.drawable.intro_powerful_mask, 17, Theme.getColor(Theme.key_windowBackgroundWhite), true);
+                    thread.updatePowerfulTextures();
 
-                    eglThread.loadTexture(eglThread.telegramMaskProvider, 23, true);
-                    eglThread.loadLogoTextures(true);
-                    eglThread.updateTelegramTextures();
+                    thread.loadTexture(thread.telegramMaskProvider, 23, true);
+                    thread.loadLogoTextures(true);
+                    thread.updateTelegramTextures();
 
                     Intro.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
                 });
@@ -1097,6 +1103,9 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             }
             glTexturesColor = color;
             eglThread.postRunnable(() -> {
+                if (!eglThread.initied) {
+                    return;
+                }
                 eglThread.loadTexture(R.drawable.intro_powerful_mask, 17, color, true);
                 eglThread.updatePowerfulTextures();
 
