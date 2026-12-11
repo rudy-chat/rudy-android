@@ -720,8 +720,10 @@ public class ConnectionsManager extends BaseController {
         checkConnection();
     }
 
+    // Rudy: the Rust engine carries only Telegram's server keys (ConnectionsManagerEngine.cpp) and binds
+    // temporary keys, so every account stays on tgnet, whose handshake has Rudy's key.
     private static boolean isMtprotoEngineEnabled(int account) {
-        return org.rudy.chat.messenger.AppGlobalConfig.mtprotoEngineAtStart(account);
+        return false;
     }
 
     public static void setLangCode(String langCode) {
