@@ -33,6 +33,7 @@ import org.rudy.chat.messenger.BaseController;
 import org.rudy.chat.messenger.BuildVars;
 import org.rudy.chat.messenger.CaptchaController;
 import org.rudy.chat.messenger.EmuDetector;
+import org.rudy.chat.messenger.FeedReports;
 import org.rudy.chat.messenger.FileLoadOperation;
 import org.rudy.chat.messenger.FileLoader;
 import org.rudy.chat.messenger.FileLog;
@@ -712,8 +713,15 @@ public class ConnectionsManager extends BaseController {
             packageId = "";
         }
 
+        // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
+        // Read at each account's first init, so a change takes effect after a restart.
+        native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));
         native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
         checkConnection();
+    }
+
+    private static boolean isMtprotoEngineEnabled(int account) {
+        return org.rudy.chat.messenger.AppGlobalConfig.mtprotoEngineAtStart(account);
     }
 
     public static void setLangCode(String langCode) {
@@ -863,6 +871,7 @@ public class ConnectionsManager extends BaseController {
     public static void onConnectionStateChanged(final int state, final int currentAccount) {
         AndroidUtilities.runOnUIThread(() -> {
             getInstance(currentAccount).connectionState = state;
+            FeedReports.connectionChanged(currentAccount, state); // reads in flight at a drop (O7)
             AccountInstance.getInstance(currentAccount).getNotificationCenter().postNotificationName(NotificationCenter.didUpdateConnectionState);
         });
     }
@@ -1054,6 +1063,7 @@ public class ConnectionsManager extends BaseController {
     public static native void native_setRegId(int currentAccount, String regId);
     public static native void native_setSystemLangCode(int currentAccount, String langCode);
     public static native void native_setJava(boolean useJavaByteBuffers);
+    public static native void native_setRustEngine(int currentAccount, boolean value);
     public static native void native_setPushConnectionEnabled(int currentAccount, boolean value);
     public static native void native_applyDnsConfig(int currentAccount, long address, String phone, int date);
     public static native long native_checkProxy(int currentAccount, String address, int port, String username, String password, String secret, RequestTimeDelegate requestTimeDelegate);

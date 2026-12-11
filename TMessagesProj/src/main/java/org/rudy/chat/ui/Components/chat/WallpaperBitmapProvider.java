@@ -10,7 +10,7 @@ import android.graphics.drawable.Drawable;
 
 import org.rudy.chat.messenger.Utilities;
 import org.rudy.chat.ui.ChatBackgroundDrawable;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.utils.glass.source.GlassSource;
 import org.rudy.chat.utils.glass.source.GlassSourceBitmap;
 import org.rudy.chat.utils.glass.source.GlassSourceColor;

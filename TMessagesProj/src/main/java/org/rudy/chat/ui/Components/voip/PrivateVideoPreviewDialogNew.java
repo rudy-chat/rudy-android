@@ -47,7 +47,7 @@ import org.rudy.chat.ui.ActionBar.ThemeBind;
 import org.rudy.chat.ui.Components.BitmapShaderTools;
 import org.rudy.chat.ui.Components.CubicBezierInterpolator;
 import org.rudy.chat.ui.Components.LayoutHelper;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.LaunchActivity;
 import org.webrtc.RendererCommon;
 

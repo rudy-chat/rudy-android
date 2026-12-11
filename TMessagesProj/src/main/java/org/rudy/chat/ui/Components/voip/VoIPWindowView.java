@@ -20,7 +20,7 @@ import org.rudy.chat.messenger.NotificationCenter;
 import org.rudy.chat.messenger.UserConfig;
 import org.rudy.chat.ui.Components.CubicBezierInterpolator;
 import org.rudy.chat.ui.VoIPFragment;
-import org.webrtc.OrientationHelper;
+import org.rudy.chat.messenger.voip.OrientationHelper;
 
 public class VoIPWindowView extends FrameLayout {
 

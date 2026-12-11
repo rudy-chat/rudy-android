@@ -48,7 +48,7 @@ import org.rudy.chat.ui.Components.AnimatedFloat;
 import org.rudy.chat.ui.Components.AnimatedTextView;
 import org.rudy.chat.ui.Components.CubicBezierInterpolator;
 import org.rudy.chat.ui.Components.FloatSeekBarAccessibilityDelegate;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.SeekBarAccessibilityDelegate;
 import org.rudy.chat.ui.Components.SpeedIconDrawable;
 

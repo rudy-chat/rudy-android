@@ -1,5 +1,6 @@
 package org.rudy.chat.ui.Components;
 
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;

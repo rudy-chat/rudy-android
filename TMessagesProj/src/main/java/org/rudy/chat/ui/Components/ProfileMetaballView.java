@@ -27,7 +27,6 @@ import com.google.zxing.common.detector.MathUtils;
 import org.rudy.chat.messenger.AndroidUtilities;
 import org.rudy.chat.messenger.DispatchQueue;
 import org.rudy.chat.messenger.ImageReceiver;
-import org.rudy.chat.messenger.SharedConfig;
 import org.rudy.chat.messenger.Utilities;
 import org.rudy.chat.ui.ProfileActivity;
 
@@ -109,7 +108,6 @@ public class ProfileMetaballView extends View {
         );
         gradientPaint.setShader(gradientShader);
 
-        usingRenderNode &= SharedConfig.useNewBlur;
         if (usingRenderNode) {
             setLayerType(View.LAYER_TYPE_HARDWARE, null);
         }

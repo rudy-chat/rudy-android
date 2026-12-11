@@ -40,7 +40,7 @@ import org.rudy.chat.ui.Components.AvatarDrawable;
 import org.rudy.chat.ui.Components.BackgroundGradientDrawable;
 import org.rudy.chat.ui.Components.CubicBezierInterpolator;
 import org.rudy.chat.ui.Components.LayoutHelper;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.Reactions.ReactionsEffectOverlay;
 import org.rudy.chat.ui.Components.Reactions.ReactionsLayoutInBubble;
 import org.rudy.chat.ui.Stories.recorder.StoryEntry;

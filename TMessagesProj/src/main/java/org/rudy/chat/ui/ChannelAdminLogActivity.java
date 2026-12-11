@@ -135,9 +135,8 @@ import org.rudy.chat.ui.Components.EmbedBottomSheet;
 import org.rudy.chat.ui.Components.Forum.ForumUtilities;
 import org.rudy.chat.ui.Components.InviteLinkBottomSheet;
 import org.rudy.chat.ui.Components.LayoutHelper;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.PhonebookShareAlert;
-import org.rudy.chat.ui.Components.PipRoundVideoView;
 import org.rudy.chat.ui.Components.RadialProgressView;
 import org.rudy.chat.ui.Components.RecyclerAnimationScrollHelper;
 import org.rudy.chat.ui.Components.RecyclerListView;
@@ -161,7 +160,6 @@ import org.rudy.chat.ui.Components.chat.layouts.ChatActivityChannelButtonsLayout
 import org.rudy.chat.ui.Components.chat.layouts.ChatActivityFadeView;
 import org.rudy.chat.utils.glass.GlassEngine;
 import org.rudy.chat.utils.glass.positions.GlassPositionsArray;
-import org.rudy.chat.utils.glass.positions.GlassPositionsMerger;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -339,7 +337,6 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
 
     public ChannelAdminLogActivity(TLRPC.Chat chat) {
         glassEngine.setGlassInvalidationListener(this::invalidateMergedVisibleBlurredPositionsAndSourcesImpl);
-        glassEngine.setPositionsMerger(new GlassPositionsMerger(Float.POSITIVE_INFINITY, dp(48)));
 
         navbarContentSourceWallpaper = new GlassSourceWrapped();
         navbarContentDrawableFactory = new BlurredBackgroundDrawableViewFactory(navbarContentSourceWallpaper);
@@ -1046,9 +1043,6 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
             public void onUpdateBackgroundDrawable(Drawable drawable) {
                 super.onUpdateBackgroundDrawable(drawable);
 
-                if (drawable instanceof MotionBackgroundDrawable) {
-                    ((MotionBackgroundDrawable) drawable).setFastRenderAllowed();
-                }
 
                 final GlassSource source = wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);
                 final int navigationBarColor = wallpaperBitmapProvider.getNavigationBarColor(source);
@@ -2554,7 +2548,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                 roundVideoContainer.setTranslationY(-AndroidUtilities.roundMessageSize - 100);
                 fragmentView.invalidate();
                 if (messageObject != null && messageObject.isRoundVideo()) {
-                    if (checkTextureViewPosition || PipRoundVideoView.getInstance() != null) {
+                    if (checkTextureViewPosition || MediaController.getInstance().isPiPShown()) {
                         MediaController.getInstance().setCurrentVideoVisible(false);
                     }
                 }

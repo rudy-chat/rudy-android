@@ -39,7 +39,7 @@ import org.rudy.chat.ui.ActionBar.BackDrawable;
 import org.rudy.chat.ui.ActionBar.Theme;
 import org.rudy.chat.ui.ActionBar.ThemeBind;
 import org.rudy.chat.ui.Components.LayoutHelper;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.RLottieDrawable;
 import org.rudy.chat.ui.Components.RLottieImageView;
 import org.rudy.chat.ui.LaunchActivity;

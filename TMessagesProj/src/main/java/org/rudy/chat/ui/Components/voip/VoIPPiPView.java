@@ -46,7 +46,7 @@ import org.rudy.chat.ui.Components.LayoutHelper;
 import org.rudy.chat.ui.LaunchActivity;
 import org.rudy.chat.ui.VoIPFragment;
 import org.webrtc.RendererCommon;
-import org.webrtc.TextureViewRenderer;
+import org.rudy.chat.messenger.voip.render.TextureViewRenderer;
 
 public class VoIPPiPView implements VoIPService.StateListener, NotificationCenter.NotificationCenterDelegate {
 

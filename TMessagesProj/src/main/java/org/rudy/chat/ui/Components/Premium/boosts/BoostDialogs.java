@@ -53,6 +53,7 @@ import org.rudy.chat.ui.Components.BulletinFactory;
 import org.rudy.chat.ui.Components.EffectsTextView;
 import org.rudy.chat.ui.Components.LayoutHelper;
 import org.rudy.chat.ui.Components.NumberPicker;
+import org.rudy.chat.ui.Gifts.GiftRecipientSheet;
 import org.rudy.chat.ui.LaunchActivity;
 
 import java.util.ArrayList;
@@ -846,7 +847,7 @@ public class BoostDialogs {
         builder.setMessage(AndroidUtilities.replaceTags(LocaleController.formatPluralString("BoostingGetMoreBoostByGiftingCount", BoostRepository.boostsPerSentGift(), chat.title)));
         builder.setNegativeButton(getString("GiftPremium", R.string.GiftPremium), (dialogInterface, i) -> {
             bottomSheet.dismiss();
-            UserSelectorBottomSheet.open();
+            GiftRecipientSheet.open();
         });
         builder.setPositiveButton(getString("Close", R.string.Close), (dialogInterface, i) -> {
 

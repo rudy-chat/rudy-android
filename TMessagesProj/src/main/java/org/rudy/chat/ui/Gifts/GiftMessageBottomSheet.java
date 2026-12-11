@@ -44,7 +44,7 @@ import org.rudy.chat.ui.Components.ChatActivityEnterView;
 import org.rudy.chat.ui.Components.CheckBox2;
 import org.rudy.chat.ui.Components.HintsController;
 import org.rudy.chat.ui.Components.LayoutHelper;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.ScaleStateListAnimator;
 import org.rudy.chat.ui.Components.SizeNotifierFrameLayout;
 import org.rudy.chat.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
@@ -100,7 +100,7 @@ public class GiftMessageBottomSheet extends BottomSheet {
 
         this.gift = gift;
         this.toDialogId = toDialogId;
-        this.captionLimit = MessagesController.getInstance(currentAccount).stargiftsMessageLengthMax;
+        this.captionLimit = MessagesController.getInstance(currentAccount).config.stargiftsMessageLengthMax.get();
 
         navbarContentSourceWallpaper = new GlassSourceWrapped();
         navbarContentDrawableFactory = new BlurredBackgroundDrawableViewFactory(navbarContentSourceWallpaper);
@@ -143,9 +143,6 @@ public class GiftMessageBottomSheet extends BottomSheet {
             @Override
             public void onUpdateBackgroundDrawable(Drawable drawable) {
                 super.onUpdateBackgroundDrawable(drawable);
-                if (drawable instanceof MotionBackgroundDrawable) {
-                    ((MotionBackgroundDrawable) drawable).setFastRenderAllowed();
-                }
 
                 final GlassSource source = wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);
                 navbarContentSourceWallpaper.setSource(source);
@@ -195,7 +192,6 @@ public class GiftMessageBottomSheet extends BottomSheet {
         commentView.shouldDrawBackground = false;
         containerView.setClipChildren(false);
         containerView.setClipToPadding(false);
-        commentView.allowBlur = false;
         commentView.forceSmoothKeyboard(true);
         commentView.setAllowStickersAndGifs(true, false, false);
         commentView.setForceShowSendButton(true, false);

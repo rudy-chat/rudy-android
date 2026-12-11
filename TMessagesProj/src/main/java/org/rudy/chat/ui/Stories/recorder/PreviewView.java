@@ -61,7 +61,7 @@ import org.rudy.chat.ui.Components.AnimatedFloat;
 import org.rudy.chat.ui.Components.BlurringShader;
 import org.rudy.chat.ui.Components.CubicBezierInterpolator;
 import org.rudy.chat.ui.Components.LayoutHelper;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.Paint.Views.RoundView;
 import org.rudy.chat.ui.Components.PhotoFilterView;
 import org.rudy.chat.ui.Components.VideoEditTextureView;
@@ -369,6 +369,11 @@ public class PreviewView extends FrameLayout {
             }
             finalSeekPosition = position;
         }
+    }
+
+    /** The video can be seeked in (see VideoPlayer.isSeekable); true with no video. */
+    public boolean isSeekable() {
+        return videoPlayer == null || videoPlayer.isSeekable();
     }
 
     public long getCurrentPosition() {
@@ -1985,7 +1990,6 @@ public class PreviewView extends FrameLayout {
             int gradientColor3 = currentColors.get(Theme.key_chat_wallpaper_gradient_to3, Theme.getColor(Theme.key_chat_wallpaper_gradient_to3));
 
             MotionBackgroundDrawable motionDrawable = new MotionBackgroundDrawable();
-            motionDrawable.isPreview = preview;
             motionDrawable.setPatternBitmap(chatTheme.getWallpaper(isDark ? 1 : 0).settings.intensity);
             motionDrawable.setColors(backgroundColor, gradientColor1, gradientColor2, gradientColor3, 0,true);
             motionDrawable.setPhase(prevPhase);

@@ -43,7 +43,7 @@ import org.rudy.chat.ui.Components.AIEditorAlert;
 import org.rudy.chat.ui.Components.AlertsCreator;
 import org.rudy.chat.ui.Components.BulletinFactory;
 import org.rudy.chat.ui.Components.CreateBotAlert;
-import org.rudy.chat.ui.Components.Premium.boosts.UserSelectorBottomSheet;
+import org.rudy.chat.ui.Gifts.GiftRecipientSheet;
 import org.rudy.chat.ui.Components.SharedMediaLayout;
 import org.rudy.chat.ui.Components.voip.VoIPHelper;
 import org.rudy.chat.ui.Gifts.GiftSheet;
@@ -58,6 +58,7 @@ import org.rudy.chat.ui.Wallet.WalletActivity;
 import org.rudy.chat.ui.Wallet.WalletEngine2;
 import org.rudy.chat.ui.Wallet.WalletSendEnterAmount;
 import org.rudy.chat.ui.Wallet.WalletSendSelectSender;
+import org.rudy.chat.ui.bots.BotInvite;
 import org.rudy.chat.ui.bots.ChannelAffiliateProgramsFragment;
 import org.rudy.chat.ui.web.WebBrowserSettings;
 import org.rudy.chat.ui.QrShare.QrShareActivity;
@@ -161,6 +162,10 @@ public class LinkManager {
             if (segments.size() < 2) return true;
             return handleNewBot(second, segments.size() >= 3 ? segments.get(2) : null, uri.getQueryParameter("name"));
         }
+        if ("botinvite".equalsIgnoreCase(first)) {
+            if (segments.size() < 2) return true;
+            return handleBotInvite(second);
+        }
 
         return false;
     }
@@ -199,6 +204,9 @@ public class LinkManager {
 
         if ("newbot".equalsIgnoreCase(first))
             return handleNewBot(uri.getQueryParameter("manager"), uri.getQueryParameter("username"), uri.getQueryParameter("name"));
+
+        if ("botinvite".equalsIgnoreCase(first))
+            return handleBotInvite(uri.getQueryParameter("username"));
 
         if ("resolve".equalsIgnoreCase(first))
             return handleTgResolve(uri);
@@ -884,7 +892,7 @@ public class LinkManager {
                 return true;
             }
 
-            if (!MessagesController.getInstance(currentAccount).autoarchiveAvailable && "archive-and-mute".equalsIgnoreCase(second)) {
+            if (!MessagesController.getInstance(currentAccount).config.autoarchiveAvailable.get() && "archive-and-mute".equalsIgnoreCase(second)) {
                 // TODO ???
                 return true;
             }
@@ -1205,7 +1213,7 @@ public class LinkManager {
             }
             if ("gift".equalsIgnoreCase(second)) {
                 StarsController.getInstance(currentAccount).getGiftOptions();
-                UserSelectorBottomSheet.open(UserSelectorBottomSheet.TYPE_STARS, 0, BirthdayController.getInstance(currentAccount).getState());
+                GiftRecipientSheet.openStars(BirthdayController.getInstance(currentAccount).getState());
                 return true;
             }
             if ("earn".equalsIgnoreCase(second)) {
@@ -1240,7 +1248,7 @@ public class LinkManager {
                 return true;
             }
 
-            UserSelectorBottomSheet.open(0, BirthdayController.getInstance(currentAccount).getState());
+            GiftRecipientSheet.open(BirthdayController.getInstance(currentAccount).getState());
             return true;
         }
 
@@ -1424,6 +1432,22 @@ public class LinkManager {
 //        } else {
 //            open.run();
 //        }
+        return true;
+    }
+
+    private boolean handleBotInvite(String botUsername) {
+        if (TextUtils.isEmpty(botUsername)) return true;
+
+        init();
+        MessagesController.getInstance(currentAccount).getUserNameResolver().resolve(botUsername, id -> {
+            done();
+            final TLRPC.User bot = id == null || id <= 0 ? null : MessagesController.getInstance(currentAccount).getUser(id);
+            if (bot == null || !bot.bot) {
+                getBulletinFactory().createErrorBulletin(LocaleController.getString(R.string.NoUsernameFound)).show();
+                return;
+            }
+            BotInvite.open(LaunchActivity.getSafeLastFragment(), currentAccount, bot);
+        });
         return true;
     }
 

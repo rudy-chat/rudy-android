@@ -17,7 +17,6 @@ import org.rudy.chat.ui.ActionBar.Theme;
 import org.rudy.chat.ui.Cells.ChatMessageCell.InstantViewButton;
 import org.rudy.chat.ui.Components.ButtonBounce;
 import org.rudy.chat.ui.Components.ReplyMessageLine;
-import org.rudy.chat.ui.Components.spoilers.SpoilerEffect;
 
 import java.util.ArrayList;
 
@@ -229,13 +228,13 @@ class ChatMessageContact {
         if (cell.titleLayout != null) {
             canvas.save();
             canvas.translate(cell.photoImage.getImageX() + cell.photoImage.getImageWidth() + dp(9), dp(27) + cell.namesOffset);
-            SpoilerEffect.layoutDrawMaybe(cell.titleLayout, canvas);
+            cell.titleLayout.draw(canvas);
             canvas.restore();
         }
         if (cell.docTitleLayout != null) {
             canvas.save();
             canvas.translate(cell.photoImage.getImageX() + cell.photoImage.getImageWidth() + dp(9), dp(50) + cell.namesOffset);
-            SpoilerEffect.layoutDrawMaybe(cell.docTitleLayout, canvas);
+            cell.docTitleLayout.draw(canvas);
             canvas.restore();
         }
         if (buttons != null && buttons.size() > 0) {

@@ -19,7 +19,7 @@ import org.rudy.chat.utils.pip.PipCoordinator;
 import org.rudy.chat.utils.pip.PipSession;
 import org.rudy.chat.utils.pip.PipTextureView;
 import org.webrtc.RendererCommon;
-import org.webrtc.TextureViewRenderer;
+import org.rudy.chat.messenger.voip.render.TextureViewRenderer;
 
 import java.util.List;
 

@@ -1,5 +1,6 @@
 package org.rudy.chat.ui.Components;
 
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;

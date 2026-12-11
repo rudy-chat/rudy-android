@@ -77,7 +77,7 @@ import org.rudy.chat.ui.Components.CombinedDrawable;
 import org.rudy.chat.ui.Components.ForegroundColorSpanThemable;
 import org.rudy.chat.ui.Components.InviteMembersBottomSheet;
 import org.rudy.chat.ui.Components.LayoutHelper;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.RecyclerListView;
 
 import java.io.File;

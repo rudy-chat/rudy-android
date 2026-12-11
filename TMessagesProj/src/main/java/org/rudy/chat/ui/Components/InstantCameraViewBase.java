@@ -1,5 +1,6 @@
 package org.rudy.chat.ui.Components;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -7,16 +8,33 @@ import android.view.TextureView;
 import android.view.View;
 import android.widget.FrameLayout;
 
-import org.rudy.chat.messenger.AppGlobalConfig;
 import org.rudy.chat.messenger.ImageReceiver;
-import org.rudy.chat.messenger.UserConfig;
-import org.rudy.chat.utils.settings.SharedSettings;
+import org.rudy.chat.messenger.MediaController;
+import org.rudy.chat.messenger.VideoEditedInfo;
 import org.rudy.chat.ui.ActionBar.Theme;
 import org.rudy.chat.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.rudy.chat.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
 
-/** Common UI contract implemented by the legacy and Camera2 round-video views. */
+/** UI contract of the round-video camera view used by chats and story replies. */
 public abstract class InstantCameraViewBase extends FrameLayout {
+
+    /** Host of the round-video camera. */
+    public interface Delegate {
+
+        View getFragmentView();
+        void sendMedia(MediaController.PhotoEntry entry, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean b1, long stars);
+        Activity getParentActivity();
+        int getClassGuid();
+        long getDialogId();
+
+        default boolean isSecretChat() {
+            return false;
+        }
+
+        default boolean isInScheduleMode() {
+            return false;
+        }
+    }
 
     /** Receives camera visibility changes used by ChatActivity animations. */
     public interface AnimationCallback {
@@ -43,23 +61,14 @@ public abstract class InstantCameraViewBase extends FrameLayout {
         super(context);
     }
 
-    /** Creates the currently selected round-video implementation. */
+    /** Creates the round-video camera view. */
     public static InstantCameraViewBase create(
             Context context,
-            InstantCameraView.Delegate delegate,
+            Delegate delegate,
             Theme.ResourcesProvider resourcesProvider,
             boolean isNewDesign
     ) {
-        return isCamera2Enabled(UserConfig.selectedAccount)
-                ? new InstantCameraView2(context, delegate, resourcesProvider, isNewDesign)
-                : new InstantCameraView(context, delegate, resourcesProvider, isNewDesign);
-    }
-
-    /** Returns whether the Camera2 implementation is used: the local choice, else the server flag. */
-    public static boolean isCamera2Enabled(int account) {
-        return SharedSettings.roundVideoCamera2Enabled.isSet() ?
-            SharedSettings.roundVideoCamera2Enabled.get() :
-            !AppGlobalConfig.getInstance(account).roundVideoRecorderV2Disabled.get();
+        return new InstantCameraView2(context, delegate, resourcesProvider, isNewDesign);
     }
 
     /** Sets the host animation callback. */

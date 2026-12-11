@@ -52,6 +52,7 @@ import org.rudy.chat.ui.Components.CubicBezierInterpolator;
 import org.rudy.chat.ui.Components.LayoutHelper;
 import org.rudy.chat.ui.Components.LinkSpanDrawable;
 import org.rudy.chat.ui.Components.Premium.PremiumGradient;
+import org.rudy.chat.ui.Gifts.GiftRecipientSheet;
 import org.rudy.chat.ui.Components.Premium.boosts.cells.selector.SelectorBtnCell;
 import org.rudy.chat.ui.Components.Premium.boosts.cells.selector.SelectorUserCell;
 import org.rudy.chat.ui.Components.RecyclerListView;
@@ -358,7 +359,7 @@ public class ReassignBoostBottomSheet extends BottomSheetWithRecyclerListView {
                         () -> {
                             bottomSheet.dismiss();
                             NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.didStartedMultiGiftsSelector);
-                            AndroidUtilities.runOnUIThread(UserSelectorBottomSheet::open, 220);
+                            AndroidUtilities.runOnUIThread(GiftRecipientSheet::open, 220);
                         });
                 int indexOfReplacer = TextUtils.indexOf(text, replacer);
                 text.replace(indexOfReplacer, indexOfReplacer + replacer.length(), link);

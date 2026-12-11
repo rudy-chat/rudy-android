@@ -76,7 +76,6 @@ import org.rudy.chat.ui.Gifts.GiftSheet;
 import org.rudy.chat.ui.bots.AffiliateProgramFragment;
 import org.rudy.chat.utils.glass.GlassEngine;
 import org.rudy.chat.utils.glass.positions.GlassPositionsArray;
-import org.rudy.chat.utils.glass.positions.GlassPositionsMerger;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -431,7 +430,6 @@ public class StarGiftPreviewSheet extends BottomSheetWithRecyclerListView {
         iBlur3Capture = new ViewGroupPartRenderer(recyclerListView, containerView, recyclerListView::drawChild);
         glassEngine.setRoot(containerView);
         glassEngine.setGlassInvalidationListener(this::invalidateBlurCaptures);
-        glassEngine.setPositionsMerger(new GlassPositionsMerger(Float.POSITIVE_INFINITY, dp(48)));
     }
 
     @Override

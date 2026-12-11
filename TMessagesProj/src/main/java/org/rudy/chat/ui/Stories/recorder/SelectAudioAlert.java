@@ -62,7 +62,6 @@ import org.rudy.chat.utils.glass.source.GlassSourceRenderNode;
 import org.rudy.chat.ui.Components.blur3.utils.Blur3Utils;
 import org.rudy.chat.utils.glass.GlassEngine;
 import org.rudy.chat.utils.glass.positions.GlassPositionsArray;
-import org.rudy.chat.utils.glass.positions.GlassPositionsMerger;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -271,7 +270,6 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
 
         glassEngine.setRoot(containerView);
         glassEngine.setGlassInvalidationListener(this::invalidateBlurCaptures);
-        glassEngine.setPositionsMerger(new GlassPositionsMerger(Float.POSITIVE_INFINITY, dp(48)));
     }
 
     @Override

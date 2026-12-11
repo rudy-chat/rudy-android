@@ -73,7 +73,7 @@ import org.rudy.chat.ui.Components.EditTextEmoji;
 import org.rudy.chat.ui.Components.EditTextSuggestionsFix;
 import org.rudy.chat.ui.Components.LayoutHelper;
 import org.rudy.chat.ui.Components.LinkSpanDrawable;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.Premium.GiftPremiumBottomSheet;
 import org.rudy.chat.ui.Components.Premium.boosts.BoostDialogs;
 import org.rudy.chat.ui.Components.Premium.boosts.BoostRepository;
@@ -330,7 +330,7 @@ public class SendGiftSheet extends BottomSheetWithRecyclerListView implements No
 
         chatView.addView(chatLinearLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
 
-        messageEdit = new EditEmojiTextCell(context, (SizeNotifierFrameLayout) containerView, getString(starGift != null ? R.string.Gift2Message : R.string.Gift2MessageOptional), true, MessagesController.getInstance(currentAccount).stargiftsMessageLengthMax, EditTextEmoji.STYLE_GIFT, resourcesProvider) {
+        messageEdit = new EditEmojiTextCell(context, (SizeNotifierFrameLayout) containerView, getString(starGift != null ? R.string.Gift2Message : R.string.Gift2MessageOptional), true, MessagesController.getInstance(currentAccount).config.stargiftsMessageLengthMax.get(), EditTextEmoji.STYLE_GIFT, resourcesProvider) {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                 setPadding(dp(16), 0, dp(12), 0);

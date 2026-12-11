@@ -34,7 +34,6 @@ import org.rudy.chat.ui.ActionBar.Theme;
 import org.rudy.chat.ui.ChatActivity;
 import org.rudy.chat.ui.Components.AnimatedEmojiDrawable;
 import org.rudy.chat.ui.Components.ColoredImageSpan;
-import org.rudy.chat.ui.Components.SizeNotifierFrameLayout;
 import org.rudy.chat.ui.Components.Text;
 import org.rudy.chat.ui.Stars.StarsIntroActivity;
 
@@ -336,9 +335,6 @@ class ChatMessageBotButtons {
     }
 
     void drawButtons(Canvas canvas, ArrayList<BotButton> botButtons, int alpha) {
-        if (SizeNotifierFrameLayout.drawingBlur) {
-            return;
-        }
         final int widthForButtons = cell.getWidthForButtons();
         int addX;
         if (cell.currentMessageObject != null && cell.currentMessageObject.isOutOwner()) {

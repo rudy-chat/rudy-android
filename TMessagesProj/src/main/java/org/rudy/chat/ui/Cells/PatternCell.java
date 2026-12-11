@@ -28,7 +28,7 @@ import org.rudy.chat.tgnet.TLRPC;
 import org.rudy.chat.ui.Components.BackgroundGradientDrawable;
 import org.rudy.chat.ui.Components.BackupImageView;
 import org.rudy.chat.ui.Components.MediaActionDrawable;
-import org.rudy.chat.ui.Components.MotionBackgroundDrawable;
+import org.rudy.chat.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.rudy.chat.ui.Components.RadialProgress2;
 
 import java.io.File;

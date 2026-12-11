@@ -51,7 +51,6 @@ import org.rudy.chat.ui.ActionBar.AlertDialog;
 import org.rudy.chat.ui.ActionBar.INavigationLayout;
 import org.rudy.chat.ui.ActionBar.Theme;
 import org.rudy.chat.ui.ActionBar.ThemeBind;
-import org.rudy.chat.ui.BlurSettingsBottomSheet;
 import org.rudy.chat.ui.Cells.HeaderCell;
 import org.rudy.chat.ui.Components.AnimationProperties;
 import org.rudy.chat.ui.Components.CombinedDrawable;
@@ -493,10 +492,6 @@ public class FloatingDebugView extends FrameLayout implements NotificationCenter
             SharedConfig.drawActionBarShadow = !SharedConfig.drawActionBarShadow;
             SharedConfig.saveDebugConfig();
             AndroidUtilities.forEachViews(LaunchActivity.instance.drawerLayoutContainer.getRootView(), View::invalidate);
-        }));
-        items.add(new FloatingDebugController.DebugItem("Show blur settings", () -> {
-            BlurSettingsBottomSheet.show(LaunchActivity.getLastFragment());
-            showBigMenu(false);
         }));
 
         items.add(new FloatingDebugController.DebugItem(LocaleController.getString(R.string.DebugGeneral)));
