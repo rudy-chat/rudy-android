@@ -29410,6 +29410,10 @@ public class ChatActivity extends BaseFragment implements
                     sentBotStart = true;
                 }
             } else {
+                // A bot that was deleted after the chat opened: only "Delete chat" remains.
+                if (bottomOverlayStartButton != null) {
+                    bottomOverlayStartButton.setVisibility(View.INVISIBLE);
+                }
                 bottomOverlayChatText.setText(LocaleController.getString(R.string.DeleteThisChat));
             }
         }
