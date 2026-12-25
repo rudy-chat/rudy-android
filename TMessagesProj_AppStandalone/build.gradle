@@ -114,6 +114,8 @@ android {
         }
     }
 
+    sourceSets.main.java.srcDir 'src/update/java'
+
     defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
 
     defaultConfig {

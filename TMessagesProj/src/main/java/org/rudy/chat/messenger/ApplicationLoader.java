@@ -135,6 +135,15 @@ public class ApplicationLoader extends Application {
         return applicationLoaderInstance.isStandalone();
     }
 
+    /** A build that updates itself from help.getAppUpdate, as Telegram's direct-download one does. */
+    public static boolean isDirectUpdateBuild() {
+        return isStandaloneBuild() || applicationLoaderInstance.hasDirectUpdates();
+    }
+
+    protected boolean hasDirectUpdates() {
+        return false;
+    }
+
     public static boolean isBetaBuild() {
         return applicationLoaderInstance.isBeta();
     }

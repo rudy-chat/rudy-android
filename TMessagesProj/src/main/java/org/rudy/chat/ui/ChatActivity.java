@@ -43428,7 +43428,7 @@ public class ChatActivity extends BaseFragment implements
         }
         
         private void didPressAppUpdateButtonInternal() {
-            if (ApplicationLoader.isStandaloneBuild()) {
+            if (ApplicationLoader.isDirectUpdateBuild()) {
                 if (LaunchActivity.instance != null) {
                     /*
                     if (progressDialogCurrent != null) {

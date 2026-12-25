@@ -22,7 +22,7 @@ public class BuildVars {
     public static boolean LOGS_ENABLED = BuildConfig.DEBUG_VERSION;
     public static boolean DEBUG_PRIVATE_VERSION = BuildConfig.DEBUG_PRIVATE_VERSION;
     public static boolean USE_CLOUD_STRINGS = false; // Rudy: strings ship with the app
-    public static boolean CHECK_UPDATES = false;
+    public static boolean CHECK_UPDATES = true;
     // Rudy: do not look up backup server addresses through Telegram's DNS/Firebase config
     public static boolean FETCH_BACKUP_SERVERS = false;
     public static boolean NO_SCOPED_STORAGE = Build.VERSION.SDK_INT <= 29;

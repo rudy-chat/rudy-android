@@ -6160,7 +6160,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     private boolean firstAppUpdateCheck = true;
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
-        if (!ApplicationLoader.isStandaloneBuild() && !ApplicationLoader.isBetaBuild()) {
+        if (!ApplicationLoader.isDirectUpdateBuild() && !ApplicationLoader.isBetaBuild()) {
             return;
         }
         if (!force && !BuildVars.CHECK_UPDATES) {
@@ -6187,6 +6187,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             });
             return;
         }
+        if (firstAppUpdateCheck) {
+            firstAppUpdateCheck = false;
+            downloadAppUpdate(currentAccount); // one found earlier and not downloaded to the end
+        }
         if (!force && Math.abs(System.currentTimeMillis() - SharedConfig.lastUpdateCheckTime) < MessagesController.getInstance(0).updateCheckDelay * 1000) {
             return;
         }
@@ -6207,13 +6211,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 final TLRPC.TL_help_appUpdate res = (TLRPC.TL_help_appUpdate) response;
                 AndroidUtilities.runOnUIThread(() -> {
                     if (SharedConfig.pendingAppUpdate != null && SharedConfig.pendingAppUpdate.version.equals(res.version)) {
+                        SharedConfig.pendingAppUpdate = res; // a withdrawn can_not_skip, new notes
+                        SharedConfig.saveConfig();
+                        downloadAppUpdate(accountNum);
+                        if (progress != null) {
+                            progress.end();
+                        }
                         return;
                     }
                     final boolean newVersionAvailable = SharedConfig.setNewAppVersionAvailable(res);
                     if (newVersionAvailable) {
+                        downloadAppUpdate(accountNum);
                         if (res.can_not_skip) {
                             showUpdateActivity(accountNum, res, false);
-                        } else if (ApplicationLoader.isStandaloneBuild() || BuildVars.DEBUG_VERSION) {
+                        } else if (ApplicationLoader.isDirectUpdateBuild() || BuildVars.DEBUG_VERSION) {
                             ApplicationLoader.applicationLoaderInstance.showUpdateAppPopup(LaunchActivity.this, res, accountNum);
                         }
                         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable);
@@ -6253,6 +6264,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (progress != null) {
             progress.init();
             progress.onCancel(() -> ConnectionsManager.getInstance(currentAccount).cancelRequest(reqId, true));
+        }
+    }
+
+    /** The APK arrives in the background; the banner then offers to install it. */
+    private void downloadAppUpdate(int account) {
+        if (SharedConfig.isAppUpdateAvailable()
+                && !FileLoader.getInstance(account).getPathToAttach(SharedConfig.pendingAppUpdate.document, true).exists()) {
+            FileLoader.getInstance(account).loadFile(SharedConfig.pendingAppUpdate.document, "update", FileLoader.PRIORITY_NORMAL, 1);
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading);
         }
     }
 

@@ -99,6 +99,18 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # help.getAppUpdate offers a build only if it is higher than the installed one: the version code
+      # (the server compares it; TelegramBuildAppPlugin appends the flavor digit) and the version name
+      # (the app compares it) both grow with every run.
+      - name: Version
+        run: |
+          code=$(sed -n 's/^APP_VERSION_CODE=//p' gradle.properties)
+          name=$(sed -n 's/^APP_VERSION_NAME=//p' gradle.properties)
+          {
+            echo "ORG_GRADLE_PROJECT_APP_VERSION_CODE=$((code * 10000 + GITHUB_RUN_NUMBER))"
+            echo "ORG_GRADLE_PROJECT_APP_VERSION_NAME=$name.$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_ENV"
+
       - name: Build
         run: |
           ./gradlew --no-daemon --stacktrace \
@@ -118,7 +130,8 @@ jobs:
           fi
           mkdir -p out
           suffix=""; [ "$SIGNED_WITH" = test ] && suffix="-testkey"
-          cp "$apk" "out/rudy-${GITHUB_SHA::9}${suffix}.apk"
+          version="$ORG_GRADLE_PROJECT_APP_VERSION_NAME-$((ORG_GRADLE_PROJECT_APP_VERSION_CODE * 10 + 9))"
+          cp "$apk" "out/rudy-$version-${GITHUB_SHA::9}${suffix}.apk"
           ls -la out
 
       - uses: actions/upload-artifact@v4
